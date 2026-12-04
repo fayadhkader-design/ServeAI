@@ -30,7 +30,7 @@
 - [ ] Complete App Privacy as “Data Not Collected” only if the shipped build still has no transmission or third-party collection.
 - [ ] Complete age rating, content rights, category, DSA trader status, export-compliance, and availability questions.
 - [x] Capture updated 6.9-inch iPhone screenshots from the redesigned UI (`AppStore/Screenshots/01–05`).
-- [ ] Archive, validate, and upload build `1.0 (4)` (superseding TestFlight build 3 from before the editorial redesign).
+- [x] Archive, validate, and upload build `1.0 (4)` (superseding TestFlight build 3 from before the editorial redesign).
 - [ ] Add App Review contact details and the prepared review notes.
 - [ ] Test through internal TestFlight before requesting external TestFlight or App Review.
 
