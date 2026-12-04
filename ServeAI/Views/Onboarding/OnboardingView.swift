@@ -35,7 +35,7 @@ struct OnboardingView: View {
             .accessibilityHidden(true)
             .padding(.bottom, 18)
 
-            Button(page == 2 ? "START ANALYZING" : "CONTINUE") {
+            Button(page == 2 ? "Start analyzing" : "Continue") {
                 if page == 2 {
                     completion()
                 } else {
@@ -52,8 +52,8 @@ struct OnboardingView: View {
     private var intro: some View {
         OnboardingPage(
             symbol: "figure.tennis",
-            kicker: "THE FILM DOESN'T LIE",
-            title: "SEE YOUR SERVE.\nOWN THE NEXT ONE.",
+            kicker: "The film doesn’t lie",
+            title: "See your serve.\nOwn the next one.",
             message: "One clip becomes visible phases, clearly labeled video evidence, and one priority you can review before taking it back to the baseline."
         ) {
             VStack(spacing: 0) {
@@ -70,14 +70,14 @@ struct OnboardingView: View {
     private var recording: some View {
         OnboardingPage(
             symbol: "video.badge.waveform.fill",
-            kicker: "GIVE THE MOTION ROOM",
-            title: "FRAME THE WHOLE ATHLETE.",
+            kicker: "Give the motion room",
+            title: "Frame the whole athlete.",
             message: "Capture one complete serve from a stationary side or rear view. Better framing creates more credible feedback."
         ) {
             VStack(spacing: 10) {
-                RecordingRule(number: "01", title: "FULL BODY + RACKET", detail: "Keep both feet and the full racket path visible.", color: ServeAITheme.cyan)
-                RecordingRule(number: "02", title: "10–15 FEET BACK", detail: "Set the phone on a stable support.", color: ServeAITheme.orange)
-                RecordingRule(number: "03", title: "BRIGHT + STILL", detail: "Use even light and never follow the player.", color: ServeAITheme.pink)
+                RecordingRule(number: "01", title: "Full body + racket", detail: "Keep both feet and the full racket path visible.", color: ServeAITheme.cyan)
+                RecordingRule(number: "02", title: "10–15 feet back", detail: "Set the phone on a stable support.", color: ServeAITheme.orange)
+                RecordingRule(number: "03", title: "Bright and still", detail: "Use even light and never follow the player.", color: ServeAITheme.pink)
             }
         }
     }
@@ -85,8 +85,8 @@ struct OnboardingView: View {
     private var skill: some View {
         OnboardingPage(
             symbol: "scope",
-            kicker: "SET THE COACHING LEVEL",
-            title: "MEET THE PLAYER WHERE THEY ARE.",
+            kicker: "Set the coaching level",
+            title: "Meet the player where they are.",
             message: "The analysis stays honest; the language and drill difficulty adapt to your current game."
         ) {
             VStack(spacing: 8) {
@@ -96,8 +96,8 @@ struct OnboardingView: View {
                     } label: {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(level.title.uppercased())
-                                    .font(ServeAITheme.display(.subheadline, size: 14))
+                                Text(level.title)
+                                    .font(ServeAITheme.display(.subheadline, size: 15))
                                 Text(level.detail)
                                     .font(ServeAITheme.body(.caption, size: 12))
                                     .foregroundStyle(ServeAITheme.mutedInk)
