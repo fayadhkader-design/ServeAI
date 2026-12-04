@@ -14,8 +14,7 @@ ServeAI is a native iPhone MVP for recording or importing one tennis serve and r
 ## Validation snapshot
 
 - Generic-device iOS Release build succeeds with store validation enabled.
-- 156 training, governance, and release tests pass; one hardware-only test is skipped.
-- 11 annotation-portal tests pass.
+- 130 native iOS tests pass (1 hardware-only test skipped), 162 training/governance/release tests pass (1 skipped), and 11 annotation-portal tests pass.
 - Release packaging excludes unvalidated and commercially uncleared model artifacts, and gates internal pilot-capture and coach-calibration tools behind `#if DEBUG`.
 - Build 1.0 (4) is prepared for TestFlight and App Store submission with refreshed 6.9-inch screenshots of the editorial UI.
 
@@ -100,7 +99,7 @@ The project follows MVVM and keeps business logic out of SwiftUI views:
 - `Analysis` — frame extraction, Vision pose detection, smoothing, geometry, heuristics, metrics, scoring, confidence, feedback
 - `Persistence` — SwiftData repository protocol and implementation
 - `Components` — reusable buttons, score dial, badges, court surfaces, banners, empty states
-- `Resources` — mock data, 12-drill local library, app assets, and privacy manifest
+- `Resources` — mock data, 18-drill local library, app assets, and privacy manifest
 - `Utilities` — reusable geometry and motion helpers
 - `ServeAITests` — calculation, sequencing, selection, and persistence tests
 
