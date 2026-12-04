@@ -80,14 +80,19 @@ struct ProgressViewScreen: View {
         .overlay(alignment: .bottom) { Rectangle().fill(ServeAITheme.separator).frame(height: 1) }
     }
 
+    private var chartYMin: Int {
+        max(0, (chronological.map(\.overallScore).min() ?? 40) - 10)
+    }
+
     private var chart: some View {
         Chart(chronological) { analysis in
             AreaMark(
                 x: .value("Date", analysis.createdAt),
-                y: .value("Score", analysis.overallScore)
+                yStart: .value("Baseline", chartYMin),
+                yEnd: .value("Score", analysis.overallScore)
             )
             .foregroundStyle(
-                LinearGradient(colors: [ServeAITheme.brand.opacity(0.26), ServeAITheme.brand.opacity(0.01)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [ServeAITheme.brand.opacity(0.24), ServeAITheme.brand.opacity(0.01)], startPoint: .top, endPoint: .bottom)
             )
             .interpolationMethod(.catmullRom)
             LineMark(
@@ -104,7 +109,7 @@ struct ProgressViewScreen: View {
             .foregroundStyle(ServeAITheme.ink)
             .symbolSize(62)
         }
-        .chartYScale(domain: max(0, (chronological.map(\.overallScore).min() ?? 40) - 10)...100)
+        .chartYScale(domain: chartYMin...100)
         .chartYAxis {
             AxisMarks(position: .leading) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5)).foregroundStyle(ServeAITheme.separator)
@@ -118,6 +123,7 @@ struct ProgressViewScreen: View {
         }
         .frame(height: 260)
         .padding(.vertical, 16)
+        .padding(.trailing, 10)
         .accessibilityLabel("Serve score trend. \(change >= 0 ? "Up" : "Down") \(abs(change)) points from first to latest analysis.")
     }
 
@@ -155,6 +161,7 @@ struct ProgressViewScreen: View {
         }
         .font(ServeAITheme.body(.subheadline, size: 14))
         .foregroundStyle(ServeAITheme.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .serveAISurface()
     }
 
