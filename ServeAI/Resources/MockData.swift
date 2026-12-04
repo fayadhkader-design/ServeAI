@@ -53,9 +53,9 @@ enum MockData {
 
     static var history: [ServeAnalysis] {
         [
-            analysis(date: .now.addingTimeInterval(-86400 * 12), scoreOffset: -7),
+            analysis(date: .now, scoreOffset: 0),
             analysis(cameraAngle: .rear, date: .now.addingTimeInterval(-86400 * 5), scoreOffset: -3),
-            analysis(date: .now, scoreOffset: 0)
+            analysis(date: .now.addingTimeInterval(-86400 * 12), scoreOffset: -7)
         ]
     }
 }
