@@ -92,7 +92,7 @@ struct VideoReviewView: View {
                 recordingQualityCard
 
                 if let error {
-                    ErrorBanner(error: error, actionTitle: "CHECK AGAIN") {
+                    ErrorBanner(error: error, actionTitle: "Check again") {
                         Task { await assessRecordingQuality(for: clipSelection) }
                     }
                 }
@@ -342,11 +342,11 @@ struct VideoReviewView: View {
     }
 
     private var primaryButtonTitle: String {
-        if isCheckingQuality { return "CHECKING VIDEO" }
-        if isPreparing { return "PREPARING CLIP" }
-        if !isCurrentSelectionAssessed { return "CHECK CLIP FIRST" }
-        if qualityReport?.status == .rejected { return "FIX RECORDING TO CONTINUE" }
-        return "READ MY SERVE"
+        if isCheckingQuality { return "Checking video" }
+        if isPreparing { return "Preparing clip" }
+        if !isCurrentSelectionAssessed { return "Check clip first" }
+        if qualityReport?.status == .rejected { return "Fix recording to continue" }
+        return "Read my serve"
     }
 
     private var canSaveRejectedPilotSample: Bool {
