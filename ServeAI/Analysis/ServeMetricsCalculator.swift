@@ -34,7 +34,16 @@ struct ServeMetricsCalculator: ServeMetricsCalculating {
             ))
         }
 
-        let wristSamples = frames.compactMap(wristElevationSample)
+        let contactWindow: [PoseFrame]
+        if let start = phases.first(where: { $0.phase == .upwardAcceleration && $0.confidence >= 0.35 })?.startTime,
+           let end = phases.first(where: { $0.phase == .contactPosition && $0.confidence >= 0.35 })?.endTime,
+           end >= start {
+            let scoped = frames.filter { $0.timestamp >= start && $0.timestamp <= end }
+            contactWindow = scoped.count >= 3 ? scoped : frames
+        } else {
+            contactWindow = frames
+        }
+        let wristSamples = contactWindow.compactMap(wristElevationSample)
         if wristSamples.count >= 3,
            let height = Geometry.robustPercentile(wristSamples.map(\.height), 0.90) {
             let averageConfidence = wristSamples.map(\.confidence).reduce(0, +)
@@ -42,7 +51,7 @@ struct ServeMetricsCalculator: ServeMetricsCalculating {
             metrics.append(TechnicalMetric(
                 title: "Peak visible wrist elevation",
                 value: String(format: "%.2f torso lengths", height),
-                context: "Robust wrist height above its shoulder; this is not ball-contact or racket-head height.",
+                context: "Robust wrist height above its shoulder during the upward swing and contact window; not ball-contact or racket-head height.",
                 confidence: level(averageConfidence),
                 relatedPhase: .contactPosition
             ))
