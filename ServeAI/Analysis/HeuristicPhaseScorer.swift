@@ -11,7 +11,8 @@ struct HeuristicPhaseScorer: Sendable {
     func score(
         frames: [PoseFrame],
         phases: [DetectedServePhase],
-        cameraAngle: CameraAngle = .rear
+        cameraAngle: CameraAngle = .rear,
+        skillLevel: SkillLevel = .intermediate
     ) -> [PhaseScore] {
         let hittingArm = hittingArm(in: frames, phases: phases)
         return ServePhaseKind.allCases.map { phase in
@@ -30,7 +31,8 @@ struct HeuristicPhaseScorer: Sendable {
                 phase,
                 frames: phaseFrames,
                 hittingArm: hittingArm,
-                cameraAngle: cameraAngle
+                cameraAngle: cameraAngle,
+                skillLevel: skillLevel
             )
         }
     }
@@ -39,7 +41,8 @@ struct HeuristicPhaseScorer: Sendable {
         _ phase: ServePhaseKind,
         frames: [PoseFrame],
         hittingArm: ArmSide?,
-        cameraAngle: CameraAngle
+        cameraAngle: CameraAngle,
+        skillLevel: SkillLevel
     ) -> PhaseScore {
         let quality = frames.reduce(0) { $0 + $1.bodyConfidence } / Double(frames.count)
         guard quality >= 0.35 else {
@@ -64,21 +67,29 @@ struct HeuristicPhaseScorer: Sendable {
                 return unavailable(phase, "A stable knee-angle sequence was not visible; an isolated extreme frame was ignored.")
             }
             let flexion = 180 - robustInteriorAngle
-            let score: Int
-            if flexion >= 45 && flexion <= 85 {
-                score = 90
-            } else if flexion < 45 {
-                score = Int(max(68, 90 - (45 - flexion) * 0.8))
-            } else {
-                score = Int(max(72, 90 - (flexion - 85) * 0.8))
+            let optimalRange: ClosedRange<Double> = switch skillLevel {
+            case .beginner: 30...80
+            case .intermediate: 42...85
+            case .advanced, .competitive: 50...85
             }
+            let score: Int
+            if optimalRange.contains(flexion) {
+                score = 90
+            } else if flexion < optimalRange.lowerBound {
+                score = boundedScore(90 - (optimalRange.lowerBound - flexion) * 1.1, lower: 50, upper: 90)
+            } else {
+                score = boundedScore(90 - (flexion - optimalRange.upperBound) * 0.9, lower: 62, upper: 90)
+            }
+            let rawConfidence = evidenceConfidence(
+                samples: kneeSamples.map(\.confidence),
+                expectedCount: frames.count
+            )
+            // Rear-view forward knee bend is foreshortened out-of-plane, so cap confidence at medium.
+            let confidence: ConfidenceLevel = (cameraAngle == .rear && rawConfidence == .high) ? .medium : rawConfidence
             return PhaseScore(
                 phase: phase,
                 score: score,
-                confidence: evidenceConfidence(
-                    samples: kneeSamples.map(\.confidence),
-                    expectedCount: frames.count
-                ),
+                confidence: confidence,
                 note: "Robust visible knee flexion is approximately \(Int(flexion.rounded()))°; isolated extreme frames were excluded."
             )
         case .trophyPosition:
@@ -157,9 +168,31 @@ struct HeuristicPhaseScorer: Sendable {
                 from: phases.first(where: { $0.phase == .contactPosition })?.startTime,
                 through: phases.first(where: { $0.phase == .pronation })?.endTime
             ) ?? framesFor(phase, in: frames, phases: phases)
+        case .trophyPosition, .upwardAcceleration, .contactPosition:
+            return paddedFramesFor(phase, in: frames, phases: phases, minimumCount: 3)
         default:
             return framesFor(phase, in: frames, phases: phases)
         }
+    }
+
+    private func paddedFramesFor(
+        _ phase: ServePhaseKind,
+        in frames: [PoseFrame],
+        phases: [DetectedServePhase],
+        minimumCount: Int
+    ) -> [PoseFrame] {
+        guard let interval = phases.first(where: { $0.phase == phase }) else { return [] }
+        let matchingIndices = frames.indices.filter {
+            frames[$0].timestamp >= interval.startTime && frames[$0].timestamp <= interval.endTime
+        }
+        guard let first = matchingIndices.first, let last = matchingIndices.last else { return [] }
+        var lower = first
+        var upper = last
+        while upper - lower + 1 < minimumCount && (lower > 0 || upper < frames.count - 1) {
+            if lower > 0 { lower -= 1 }
+            if upper - lower + 1 < minimumCount && upper < frames.count - 1 { upper += 1 }
+        }
+        return Array(frames[lower...upper])
     }
 
     private func framesBetween(
@@ -334,7 +367,7 @@ struct HeuristicPhaseScorer: Sendable {
         guard let offset = Geometry.robustPercentile(samples.map(\.offset), 0.70) else {
             return unavailable(.startingStance, "Feet and body center were not visible together at setup.")
         }
-        let score = boundedScore(84 - max(0, offset - 0.10) * 40, lower: 60, upper: 84)
+        let score = boundedScore(90 - max(0, offset - 0.10) * 45, lower: 56, upper: 90)
         return PhaseScore(
             phase: .startingStance,
             score: score,
@@ -450,9 +483,17 @@ struct HeuristicPhaseScorer: Sendable {
               let height = Geometry.robustPercentile(samples.map(\.height), 0.80) else {
             return unavailable(.contactPosition, "Shoulder, elbow, and wrist were not visible together across likely contact frames.")
         }
-        let extensionScore = boundedScore(55 + (extensionAngle - 110) * 0.65, lower: 52, upper: 94)
-        let heightScore = boundedScore(60 + (height - 0.30) * 32, lower: 55, upper: 92)
-        let score = Int((Double(extensionScore) * 0.70 + Double(heightScore) * 0.30).rounded())
+        // Peer-reviewed optimal contact elbow interior angle is ~145°–168° (20°–35° flexion), not a locked 180° arm.
+        let extensionScore: Int
+        if extensionAngle >= 145 && extensionAngle <= 168 {
+            extensionScore = 94
+        } else if extensionAngle > 168 {
+            extensionScore = boundedScore(94 - (extensionAngle - 168) * 0.65, lower: 86, upper: 94)
+        } else {
+            extensionScore = boundedScore(94 - (145 - extensionAngle) * 1.15, lower: 45, upper: 94)
+        }
+        let heightScore = boundedScore(60 + (height - 0.30) * 40, lower: 48, upper: 94)
+        let score = Int((Double(extensionScore) * 0.65 + Double(heightScore) * 0.35).rounded())
         let averageConfidence = samples.map(\.confidence).reduce(0, +) / Double(samples.count)
         return PhaseScore(
             phase: .contactPosition,
@@ -501,7 +542,7 @@ struct HeuristicPhaseScorer: Sendable {
             return unavailable(.landingFollowThrough, "The landing foot and body center were not tracked together across multiple frames.")
         }
         let allowance = cameraAngle == .rear ? 0.15 : 0.50
-        let score = boundedScore(86 - max(0, offset - allowance) * 38, lower: 58, upper: 86)
+        let score = boundedScore(92 - max(0, offset - allowance) * 42, lower: 54, upper: 92)
         let viewDescription = cameraAngle == .rear ? "lateral support" : "nearest landing foot"
         return PhaseScore(
             phase: .landingFollowThrough,

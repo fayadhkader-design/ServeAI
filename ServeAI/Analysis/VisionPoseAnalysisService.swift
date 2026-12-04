@@ -106,7 +106,8 @@ struct VisionPoseAnalysisService: ServeAnalysisService {
         let phaseScores = HeuristicPhaseScorer().score(
             frames: tracked,
             phases: phases,
-            cameraAngle: cameraAngle
+            cameraAngle: cameraAngle,
+            skillLevel: skillLevel
         )
         let objectSummary: ExperimentalObjectPerceptionSummary?
         if let experimentalObjectPerception {
