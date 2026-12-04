@@ -222,7 +222,7 @@ struct HeuristicPhaseScorer: Sendable {
         let contactSamples = contactFrames.compactMap { frame -> (extensionAngle: Double, height: Double, confidence: Double)? in
             guard let points = armPoints(in: frame, arm: arm),
                   let scale = torsoScale(in: frame),
-                  scale > 0.04,
+                  scale > 0.018,
                   let extensionAngle = Geometry.angle(
                     vertex: points.elbow.point,
                     first: points.shoulder.point,
@@ -248,7 +248,7 @@ struct HeuristicPhaseScorer: Sendable {
         let dropHeights = dropFrames.compactMap { frame -> Double? in
             guard let points = armPoints(in: frame, arm: arm),
                   let scale = torsoScale(in: frame),
-                  scale > 0.04 else {
+                  scale > 0.018 else {
                 return nil
             }
             return (points.wrist.y - points.shoulder.y) / scale
@@ -270,7 +270,7 @@ struct HeuristicPhaseScorer: Sendable {
         let samples = frames.compactMap { frame -> (height: Double, extensionAngle: Double, confidence: Double)? in
             guard let points = armPoints(in: frame, arm: arm),
                   let scale = torsoScale(in: frame),
-                  scale > 0.04,
+                  scale > 0.018,
                   let extensionAngle = Geometry.angle(
                     vertex: points.elbow.point,
                     first: points.shoulder.point,
@@ -319,7 +319,7 @@ struct HeuristicPhaseScorer: Sendable {
                   let left = frame.joints[.leftAnkle],
                   let right = frame.joints[.rightAnkle],
                   let scale = torsoScale(in: frame),
-                  scale > 0.04 else {
+                  scale > 0.018 else {
                 return nil
             }
             let confidence = min(root.confidence, min(left.confidence, right.confidence))
@@ -390,7 +390,7 @@ struct HeuristicPhaseScorer: Sendable {
         let samples = frames.compactMap { frame -> (height: Double, confidence: Double)? in
             guard let points = armPoints(in: frame, arm: arm),
                   let scale = torsoScale(in: frame),
-                  scale > 0.04 else {
+                  scale > 0.018 else {
                 return nil
             }
             let confidence = min(points.shoulder.confidence, points.wrist.confidence)
@@ -431,7 +431,7 @@ struct HeuristicPhaseScorer: Sendable {
         let samples = frames.compactMap { frame -> (extensionAngle: Double, height: Double, confidence: Double)? in
             guard let points = armPoints(in: frame, arm: arm),
                   let scale = torsoScale(in: frame),
-                  scale > 0.04,
+                  scale > 0.018,
                   let extensionAngle = elbowAngle(frame, arm: arm) else {
                 return nil
             }
@@ -476,7 +476,7 @@ struct HeuristicPhaseScorer: Sendable {
         let samples = frames.compactMap { frame -> (offset: Double, confidence: Double)? in
             guard let root = frame.joints[.root],
                   let scale = torsoScale(in: frame),
-                  scale > 0.04 else {
+                  scale > 0.018 else {
                 return nil
             }
             let ankles = [frame.joints[.leftAnkle], frame.joints[.rightAnkle]]
@@ -543,7 +543,7 @@ struct HeuristicPhaseScorer: Sendable {
         let samples = frames.compactMap { frame -> (height: Double, scale: Double, confidence: Double)? in
             guard let root = frame.joints[.root],
                   let scale = torsoScale(in: frame),
-                  scale > 0.04,
+                  scale > 0.018,
                   root.confidence >= 0.35 else {
                 return nil
             }
@@ -554,7 +554,7 @@ struct HeuristicPhaseScorer: Sendable {
         guard let early = Geometry.robustPercentile(Array(samples.prefix(third)).map(\.height), 0.30),
               let late = Geometry.robustPercentile(Array(samples.suffix(third)).map(\.height), 0.70),
               let scale = Geometry.percentile(samples.map(\.scale), 0.50),
-              scale > 0.04 else {
+              scale > 0.018 else {
             return nil
         }
         return (max(0, (late - early) / scale), samples.map(\.confidence))
@@ -567,7 +567,7 @@ struct HeuristicPhaseScorer: Sendable {
         let samples = frames.compactMap { frame -> (depth: Double, confidence: Double)? in
             guard let points = armPoints(in: frame, arm: arm),
                   let scale = torsoScale(in: frame),
-                  scale > 0.04 else {
+                  scale > 0.018 else {
                 return nil
             }
             let depth = (points.shoulder.y - points.wrist.y) / scale
@@ -743,7 +743,7 @@ struct HeuristicPhaseScorer: Sendable {
         guard let left = frame.joints[.leftShoulder],
               let right = frame.joints[.rightShoulder],
               min(left.confidence, right.confidence) >= 0.35,
-              Geometry.distance(left.point, right.point) >= 0.035 else {
+              Geometry.distance(left.point, right.point) >= 0.015 else {
             return nil
         }
         return (

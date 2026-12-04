@@ -56,7 +56,7 @@ struct ServeMetricsCalculator: ServeMetricsCalculating {
             if let firstCenter = Geometry.percentile(firstSamples.map(\.x), 0.50),
                let lastCenter = Geometry.percentile(lastSamples.map(\.x), 0.50),
                let scale = Geometry.percentile(centerSamples.map(\.scale), 0.50),
-               scale > 0.04 {
+               scale > 0.018 {
                 let displacement = (lastCenter - firstCenter) / scale
                 let averageConfidence = centerSamples.map(\.confidence).reduce(0, +)
                     / Double(centerSamples.count)
@@ -109,7 +109,7 @@ struct ServeMetricsCalculator: ServeMetricsCalculating {
             (.leftShoulder, .leftWrist),
             (.rightShoulder, .rightWrist)
         ]
-        guard let scale = torsoScale(in: frame), scale > 0.04 else { return nil }
+        guard let scale = torsoScale(in: frame), scale > 0.018 else { return nil }
         return pairs.compactMap { shoulderJoint, wristJoint -> (Double, Double)? in
             guard let shoulder = frame.joints[shoulderJoint],
                   let wrist = frame.joints[wristJoint] else {
@@ -122,7 +122,7 @@ struct ServeMetricsCalculator: ServeMetricsCalculating {
     }
 
     private func bodyCenterSample(in frame: PoseFrame) -> (x: Double, scale: Double, confidence: Double)? {
-        guard let scale = torsoScale(in: frame), scale > 0.04 else { return nil }
+        guard let scale = torsoScale(in: frame), scale > 0.018 else { return nil }
         if let root = frame.joints[.root], root.confidence >= 0.35 {
             return (root.x, scale, root.confidence)
         }
@@ -152,7 +152,7 @@ struct ServeMetricsCalculator: ServeMetricsCalculating {
     private func shoulderTilt(in frame: PoseFrame) -> (angle: Double, confidence: Double)? {
         guard let left = frame.joints[.leftShoulder],
               let right = frame.joints[.rightShoulder],
-              Geometry.distance(left.point, right.point) >= 0.035 else {
+              Geometry.distance(left.point, right.point) >= 0.015 else {
             return nil
         }
         let confidence = min(left.confidence, right.confidence)

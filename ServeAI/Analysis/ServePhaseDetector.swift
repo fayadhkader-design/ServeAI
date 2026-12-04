@@ -218,7 +218,7 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             guard let wrist = frame.joints[wristJoint],
                   let shoulder = frame.joints[shoulderJoint],
                   let scale = torsoScale(in: frame),
-                  scale > 0.04 else {
+                  scale > 0.018 else {
                 return nil
             }
             let confidence = min(wrist.confidence, shoulder.confidence)
@@ -250,7 +250,7 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
         let normalized = frames.enumerated().compactMap { index, frame -> TrajectorySample? in
             guard let root = frame.joints[.root],
                   let scale = torsoScale(in: frame),
-                  scale > 0.04 else {
+                  scale > 0.018 else {
                 return nil
             }
             let ankles = [frame.joints[.leftAnkle], frame.joints[.rightAnkle]]
@@ -302,7 +302,7 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             let height: Double
             if let shoulder = frame.joints[shoulderJoint],
                let scale = torsoScale(in: frame),
-               scale > 0.04 {
+               scale > 0.018 {
                 height = (wrist.y - shoulder.y) / scale
             } else {
                 height = wrist.y
