@@ -28,9 +28,9 @@ Each report can include:
 - Up to three practical drills
 - Saved analysis history and progress comparisons
 
-ServeAI is privacy-first. Analysis runs on your device, saved clips and reports remain in the app’s local storage, and the MVP has no account, advertising, analytics, or cloud upload.
+ServeAI is privacy-first. Analysis runs on your device, saved clips and reports remain in the app’s local storage, and the app has no account, advertising, analytics, or cloud upload.
 
-Important: ServeAI’s public MVP uses body-pose heuristics, not a coach-validated tennis model. Its feedback is educational, depends on camera angle and visibility, and does not replace instruction from a qualified tennis coach. It does not provide medical advice or laboratory biomechanical measurements. The app does not track the racket or ball and does not claim racket speed, ball speed, exact three-dimensional rotation, or injury risk.
+Important: ServeAI 1.0 uses body-pose heuristics, not a coach-validated tennis model. Its feedback is educational, depends on camera angle and visibility, and does not replace instruction from a qualified tennis coach. It does not provide medical advice or laboratory biomechanical measurements. The app does not track the racket or ball and does not claim racket speed, ball speed, exact three-dimensional rotation, or injury risk.
 
 ## Keywords
 
@@ -54,7 +54,7 @@ ServeAI has no login and no server dependency. To review the complete flow:
 4. Import a single-serve video from Photos or record one with the camera.
 5. Select one complete serve, check the selected range, and run the on-device analysis.
 
-The app intentionally labels its default output “Vision heuristic · not coach-validated.” “Video evidence” measures pose visibility and capture quality, not prediction correctness. Experimental and evaluation-only model modes are unavailable in the App Store Release configuration.
+The app intentionally labels its default output “Vision heuristic · not coach-validated.” “Video evidence” measures pose visibility and capture quality, not prediction correctness. Experimental model modes and internal research/coach-labeling tools are unavailable in the App Store Release configuration.
 
 Camera and microphone access are used only for the in-app recording flow. Photos access uses Apple’s system picker. No data is transmitted by the app.
 

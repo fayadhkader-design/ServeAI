@@ -14,7 +14,7 @@ ServeAI rejects clips when the player is too small, too close to an edge, heavil
 
 ## Understanding a report
 
-“Video evidence” describes how clearly the app could see the motion. It is not the probability that a coaching estimate is correct. The public MVP uses on-device body-pose heuristics that have not passed independent coach-validation gates.
+“Video evidence” describes how clearly the app could see the motion. It is not the probability that a coaching estimate is correct. ServeAI 1.0 uses on-device body-pose heuristics that have not passed independent coach-validation gates.
 
 ServeAI does not track the ball or racket and cannot responsibly measure ball speed, racket speed, exact three-dimensional rotation, or injury risk.
 

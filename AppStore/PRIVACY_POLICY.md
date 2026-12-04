@@ -2,7 +2,7 @@
 
 Effective date: July 28, 2026
 
-ServeAI is a privacy-first tennis serve review app. This policy describes how the public ServeAI MVP handles information.
+ServeAI is a privacy-first tennis serve review app. This policy describes how ServeAI handles information.
 
 ## Information processed by ServeAI
 
@@ -10,7 +10,7 @@ ServeAI can process tennis serve videos selected through Apple’s Photos picker
 
 ## On-device processing and storage
 
-The public MVP performs video and body-pose analysis on the device. ServeAI does not operate a server, create an account, include advertising or analytics SDKs, or automatically transmit videos, pose data, or reports to the developer.
+ServeAI performs video and body-pose analysis on the device. ServeAI does not operate a server, create an account, include advertising or analytics SDKs, or automatically transmit videos, pose data, or reports to the developer.
 
 Saved reports and ServeAI-owned copies of selected videos are stored in the app’s private local container. Deleting the final report that references a saved clip removes ServeAI’s private copy. Deleting a ServeAI copy does not delete the original video from the Photos library.
 
@@ -30,7 +30,7 @@ Exporting a local file does not by itself grant permission to use it for researc
 
 ## Children
 
-The public MVP is not directed to children under 13. The current research-data workflow is adults-only and requires a separate, explicit authorization process.
+ServeAI is not directed to children under 13. Any optional research-data workflow is adults-only and requires a separate, explicit authorization process.
 
 ## Security and retention
 
