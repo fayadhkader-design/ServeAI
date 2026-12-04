@@ -111,6 +111,22 @@ final class AppViewModel: ObservableObject {
             path.append(AppRoute.history)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-SERVEAI_GUIDE_PREVIEW") {
+            analyses = MockData.history
+            path.append(AppRoute.recordingGuide)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-SERVEAI_REPORT_PREVIEW") {
+            let preview = MockData.analysis()
+            analyses = [preview]
+            path.append(AppRoute.report(preview.id))
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-SERVEAI_PROGRESS_PREVIEW") {
+            analyses = MockData.history
+            path.append(AppRoute.progress)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-SERVEAI_THUMBNAIL_PREVIEW"),
            let videoPath = ProcessInfo.processInfo.environment["SERVEAI_PREVIEW_VIDEO"] {
             let preview = MockData.analysis(videoURL: URL(fileURLWithPath: videoPath))
