@@ -16,8 +16,8 @@ ServeAI is a native iPhone MVP for recording or importing one tennis serve and r
 - Generic-device iOS Release build succeeds with store validation enabled.
 - 156 training, governance, and release tests pass; one hardware-only test is skipped.
 - 11 annotation-portal tests pass.
-- Release packaging excludes unvalidated and commercially uncleared model artifacts.
-- Build 1.0 (3) has been uploaded for internal TestFlight validation.
+- Release packaging excludes unvalidated and commercially uncleared model artifacts, and gates internal pilot-capture and coach-calibration tools behind `#if DEBUG`.
+- Build 1.0 (4) is prepared for TestFlight and App Store submission with refreshed 6.9-inch screenshots of the editorial UI.
 
 ServeAI remains a validation beta. The shipping path uses Apple Vision pose
 estimation plus transparent geometry and scoring rules; its coaching output is
@@ -54,7 +54,7 @@ xcodebuild -project ServeAI.xcodeproj -scheme ServeAI \
 
 All implementations conform to `ServeAnalysisService` and feed the same processing, persistence, and report UI. Every imported or recorded clip can be narrowed to one serve with accessible start/end controls; ServeAI exports that range locally and runs the on-device recording-quality gate against the exact prepared clip before analysis, including in mock mode.
 
-The Home menu also contains **Pilot data capture** for the frozen 300-slot research protocol. Entering a slot locks its camera, skill, resolution, frame rate, participant, and collection cohorts before recording. For the 50 intentional failure slots, a rejected clip can be saved as a clearly marked research sample if it still contains enough authentic single-player pose evidence. That path never generates or displays a score, phase grade, technique correction, coaching priority, or drill, and it never weakens the normal user-facing quality gate.
+The Debug Home menu also contains **Pilot data capture** for the frozen 300-slot research protocol (hidden in Release builds via `#if DEBUG`). Entering a slot locks its camera, skill, resolution, frame rate, participant, and collection cohorts before recording. For the 50 intentional failure slots, a rejected clip can be saved as a clearly marked research sample if it still contains enough authentic single-player pose evidence. That path never generates or displays a score, phase grade, technique correction, coaching priority, or drill, and it never weakens the normal user-facing quality gate.
 
 ### Vision mode — default
 
@@ -100,8 +100,8 @@ The project follows MVVM and keeps business logic out of SwiftUI views:
 - `Analysis` — frame extraction, Vision pose detection, smoothing, geometry, heuristics, metrics, scoring, confidence, feedback
 - `Persistence` — SwiftData repository protocol and implementation
 - `Components` — reusable buttons, score dial, badges, court surfaces, banners, empty states
-- `Resources` — mock data, 12-drill local library, and bundled display/body/metadata fonts
-- `Utilities` — reusable geometry, font registration, and motion helpers
+- `Resources` — mock data, 12-drill local library, app assets, and privacy manifest
+- `Utilities` — reusable geometry and motion helpers
 - `ServeAITests` — calculation, sequencing, selection, and persistence tests
 
 Important replacement boundaries include `ServeAnalysisService`, `RecordingQualityAssessing`, `ServeInferenceModel`, `VideoFrameExtracting`, `PoseDetectionService`, `PoseTrackingService`, `ServePhaseDetecting`, `ServeMetricsCalculating`, `AnalysisConfidenceCalculating`, `ServeFeedbackGenerating`, and `ServeAnalysisRepository`.
@@ -170,6 +170,6 @@ See `PHASE2_ACCURACY.md` for the validation-beta protocol and model acceptance g
 
 ## Design and accessibility
 
-`PRODUCT.md` documents product strategy and `DESIGN.md` defines the native design system. The interface implements the supplied Claude Design reference as native SwiftUI: a deep court-green canvas, acid-lime primary action, cyan/pink/orange status accents, Archivo Black display type, Space Grotesk body type, and JetBrains Mono metadata. All three families are bundled locally and registered at launch; their SIL Open Font License files live beside the font resources.
+`PRODUCT.md` documents product strategy and `DESIGN.md` defines the native editorial court-side design system: warm graphite and dark court surfaces, warm chalk typography, a single muted grass accent, semantic evidence/caution tints, and native Apple system type (New York display serif, San Francisco body, and San Francisco Mono metadata).
 
-Custom type remains tied to Dynamic Type text styles. The app also uses SF Symbols, 44-point minimum controls, text/symbol state labels, VoiceOver descriptions, safe-area-aware navigation, and Reduce Motion-aware progress animation. The reference is intentionally dark-only; foreground and state colors were checked against the dark surfaces rather than inferred from a light theme.
+The app uses SF Symbols, 44-point minimum controls, text/symbol state labels, VoiceOver descriptions, safe-area-aware navigation, and Reduce Motion-aware progress animation. The interface is intentionally dark-only; foreground and state colors were checked against the dark surfaces rather than inferred from a light theme.
