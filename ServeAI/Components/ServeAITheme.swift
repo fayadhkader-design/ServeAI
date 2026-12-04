@@ -99,7 +99,7 @@ struct ServeAIPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(ServeAITheme.body(.headline, size: 17, weight: .semibold))
-            .foregroundStyle(ServeAITheme.onBrand.opacity(isEnabled ? 1 : 0.52))
+            .foregroundStyle(isEnabled ? ServeAITheme.onBrand : ServeAITheme.mutedInk)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 18)
             .background(isEnabled ? ServeAITheme.brand : ServeAITheme.elevatedSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
