@@ -46,6 +46,7 @@ struct ServeReportView: View {
                 }
 
                 sourceBanner
+#if DEBUG
                 Button(action: openCoachAnnotation) {
                     HStack(spacing: 12) {
                         Image(systemName: "person.text.rectangle")
@@ -89,6 +90,7 @@ struct ServeReportView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Creates a signed coach task JSON to use on another device")
+#endif
                 reportFacts
 
                 if let player {
