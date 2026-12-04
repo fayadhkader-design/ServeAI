@@ -154,7 +154,7 @@ struct HeuristicPhaseScorer: Sendable {
             return framesBetween(
                 in: frames,
                 from: phases.first(where: { $0.phase == .loading })?.startTime,
-                through: phases.first(where: { $0.phase == .upwardAcceleration })?.endTime
+                through: phases.first(where: { $0.phase == .contactPosition })?.endTime
             ) ?? framesFor(phase, in: frames, phases: phases)
         case .racketDrop:
             return framesBetween(

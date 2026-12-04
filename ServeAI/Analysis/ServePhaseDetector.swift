@@ -43,9 +43,26 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
         let hittingArm = inferredHittingArm(in: frames)
         let tossArm = hittingArm.map(opposite)
 
+        let hittingWristTrajectory = wristHeightTrajectory(in: frames, arm: hittingArm)
+        let contactSearch = boundedRange(
+            lower: frames.count * 7 / 20,
+            upper: frames.count * 19 / 20,
+            count: frames.count
+        )
+        let likelyContact = robustExtremeAnchor(
+            in: hittingWristTrajectory.samples,
+            range: contactSearch,
+            findMaximum: true,
+            minimumProminence: hittingWristTrajectory.isTorsoNormalized ? 0.20 : 0.04
+        )
+
+        let tossUpper = min(
+            frames.count * 12 / 20,
+            max(frames.count / 4, (likelyContact?.index ?? frames.count * 12 / 20) - 2)
+        )
         let tossSearch = boundedRange(
             lower: frames.count / 20,
-            upper: frames.count * 12 / 20,
+            upper: tossUpper,
             count: frames.count
         )
         let tossTrajectory = wristHeightTrajectory(in: frames, arm: tossArm)
@@ -56,9 +73,15 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             minimumProminence: tossTrajectory.isTorsoNormalized ? 0.18 : 0.04
         )
 
+        // Anchor loading strictly before contact so airborne ankle tuck during the jump is not mistaken for knee flexion.
+        let loadLower = max(frames.count / 10, tossPeak?.index ?? frames.count / 10)
+        let loadUpper = min(
+            frames.count * 15 / 20,
+            max(loadLower + 4, (likelyContact?.index ?? frames.count * 15 / 20) - 2)
+        )
         let loadSearch = boundedRange(
-            lower: max(frames.count / 10, tossPeak?.index ?? frames.count / 10),
-            upper: frames.count * 15 / 20,
+            lower: loadLower,
+            upper: loadUpper,
             count: frames.count
         )
         let rootTrajectory = bodyCenterHeightTrajectory(in: frames)
@@ -69,18 +92,6 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             minimumProminence: rootTrajectory.isTorsoNormalized ? 0.06 : 0.02
         )
 
-        let hittingWristTrajectory = wristHeightTrajectory(in: frames, arm: hittingArm)
-        let contactSearch = boundedRange(
-            lower: max(frames.count * 3 / 10, loadingLow?.index ?? frames.count * 3 / 10),
-            upper: frames.count * 19 / 20,
-            count: frames.count
-        )
-        let likelyContact = robustExtremeAnchor(
-            in: hittingWristTrajectory.samples,
-            range: contactSearch,
-            findMaximum: true,
-            minimumProminence: hittingWristTrajectory.isTorsoNormalized ? 0.20 : 0.04
-        )
         let dropSearch = boundedRange(
             lower: max(frames.count * 2 / 10, loadingLow?.index ?? (tossPeak?.index ?? 0)),
             upper: min(
