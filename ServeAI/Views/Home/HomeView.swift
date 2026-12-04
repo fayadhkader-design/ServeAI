@@ -247,8 +247,11 @@ struct HomeView: View {
         Menu {
             Button(action: showHistory) { Label("My clips", systemImage: "film.stack") }
             Button(action: showProgress) { Label("Progress", systemImage: "chart.xyaxis.line") }
+#if DEBUG
+            Divider()
             Button(action: importCoachTask) { Label("Import coach task", systemImage: "person.crop.rectangle.stack") }
             Button(action: startPilotCapture) { Label("Pilot data capture", systemImage: "checklist.checked") }
+#endif
         } label: {
             Image(systemName: "line.3.horizontal")
                 .font(.system(size: 17, weight: .semibold))
