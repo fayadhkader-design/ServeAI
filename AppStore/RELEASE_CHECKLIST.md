@@ -6,9 +6,10 @@
 - [x] Store-style bundle validation succeeds.
 - [x] App Icon is compiled into the Release bundle.
 - [x] Camera, microphone, and Photos permission descriptions are present.
-- [x] A valid no-tracking/no-collection privacy manifest is present at the app-bundle root.
+- [x] A valid no-tracking/no-collection privacy manifest with `UserDefaults` (`CA92.1`) declaration is present at the app-bundle root.
 - [x] The build declares no non-exempt encryption.
 - [x] Evaluation-only model artifacts are excluded and guarded in Release.
+- [x] Internal pilot-capture and coach-calibration tools are gated behind `#if DEBUG`.
 - [x] Training/release pipeline regression tests pass.
 - [x] Annotation portal regression tests pass.
 
@@ -28,8 +29,8 @@
 - [x] Replace every placeholder in the local policy/support copy without publishing private contact information.
 - [ ] Complete App Privacy as “Data Not Collected” only if the shipped build still has no transmission or third-party collection.
 - [ ] Complete age rating, content rights, category, DSA trader status, export-compliance, and availability questions.
-- [ ] Capture final required iPhone screenshots from the signed Release candidate.
-- [x] Archive, validate, and upload build 3.
+- [x] Capture updated 6.9-inch iPhone screenshots from the redesigned UI (`AppStore/Screenshots/01–05`).
+- [ ] Archive, validate, and upload build `1.0 (4)` (superseding TestFlight build 3 from before the editorial redesign).
 - [ ] Add App Review contact details and the prepared review notes.
 - [ ] Test through internal TestFlight before requesting external TestFlight or App Review.
 
