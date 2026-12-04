@@ -310,17 +310,6 @@ struct ServeReportView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private var reportHero: some View {
-        ScoreRing(score: analysis.overallScore, diameter: 136)
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Serve Report").font(.largeTitle.bold())
-            EvidenceQualityBadge(confidence: analysis.confidence.level, contextLabel: "Video evidence")
-            Text("Score is an estimate. Video evidence quality does not measure coaching correctness.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
-    }
-
     private var reportFacts: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 20) { factItems }
