@@ -122,9 +122,10 @@ struct ProgressViewScreen: View {
     }
 
     private var recentScores: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let recent = Array(chronological.suffix(4).reversed())
+        return VStack(alignment: .leading, spacing: 10) {
             ServeAISectionLabel(text: "Recent reads")
-            ForEach(chronological.suffix(4).reversed()) { analysis in
+            ForEach(recent) { analysis in
                 HStack {
                     Text(analysis.createdAt, format: .dateTime.month(.abbreviated).day())
                         .font(ServeAITheme.mono(.caption, size: 10))
@@ -139,7 +140,7 @@ struct ProgressViewScreen: View {
                         .frame(width: 42, alignment: .trailing)
                 }
                 .frame(minHeight: 44)
-                if analysis.id != chronological.last?.id { Divider().overlay(ServeAITheme.separator) }
+                if analysis.id != recent.last?.id { Divider().overlay(ServeAITheme.separator) }
             }
         }
         .serveAISurface()
