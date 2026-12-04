@@ -59,6 +59,69 @@ final class HeuristicCalibrationTests: XCTestCase {
         XCTAssertNil(scores.first { $0.phase == .trophyPosition }?.score)
     }
 
+    func testContactExtensionPrefersAthleticBendOverLockedOrCrampedElbow() throws {
+        func contactScore(elbowInteriorDegrees: Double) -> Int? {
+            let radians = elbowInteriorDegrees * .pi / 180
+            let frames = (0..<5).map { index -> PoseFrame in
+                let shoulder = PosePoint(x: 0.56, y: 0.65, confidence: 0.9)
+                let elbow = PosePoint(x: 0.56, y: 0.78, confidence: 0.9)
+                // Vector elbow->shoulder is (0, -0.13); rotate by elbowInteriorDegrees for wrist.
+                let wrist = PosePoint(
+                    x: elbow.x + sin(radians) * 0.13,
+                    y: elbow.y - cos(radians) * 0.13,
+                    confidence: 0.9
+                )
+                return PoseFrame(
+                    timestamp: Double(index) * 0.05,
+                    joints: [
+                        .neck: PosePoint(x: 0.50, y: 0.72, confidence: 0.9),
+                        .root: PosePoint(x: 0.50, y: 0.48, confidence: 0.9),
+                        .leftShoulder: PosePoint(x: 0.44, y: 0.65, confidence: 0.9),
+                        .leftElbow: PosePoint(x: 0.42, y: 0.55, confidence: 0.9),
+                        .leftWrist: PosePoint(x: 0.43, y: 0.46, confidence: 0.9),
+                        .rightShoulder: shoulder,
+                        .rightElbow: elbow,
+                        .rightWrist: wrist
+                    ],
+                    bodyConfidence: 0.9
+                )
+            }
+            let scores = HeuristicPhaseScorer().score(
+                frames: frames,
+                phases: [phase(.contactPosition, 0, 0.20)],
+                cameraAngle: .rear
+            )
+            return scores.first { $0.phase == .contactPosition }?.score
+        }
+
+        let athletic = try XCTUnwrap(contactScore(elbowInteriorDegrees: 158))
+        let locked = try XCTUnwrap(contactScore(elbowInteriorDegrees: 179))
+        let cramped = try XCTUnwrap(contactScore(elbowInteriorDegrees: 115))
+
+        XCTAssertGreaterThan(athletic, locked)
+        XCTAssertGreaterThan(athletic, cramped)
+    }
+
+    func testBeginnerLoadingToleranceDoesNotOverPenalizeModestKneeBend() throws {
+        // 34 degrees of anatomical knee flexion = 146 degree interior angle.
+        let frames = (0..<5).map {
+            frame(time: Double($0), kneeInteriorAngle: 146, shoulderLineAngle: 30)
+        }
+        let beginner = try XCTUnwrap(
+            HeuristicPhaseScorer()
+                .score(frames: frames, phases: [phase(.loading, 0, 4)], cameraAngle: .side, skillLevel: .beginner)
+                .first { $0.phase == .loading }?.score
+        )
+        let advanced = try XCTUnwrap(
+            HeuristicPhaseScorer()
+                .score(frames: frames, phases: [phase(.loading, 0, 4)], cameraAngle: .side, skillLevel: .advanced)
+                .first { $0.phase == .loading }?.score
+        )
+
+        XCTAssertEqual(beginner, 90)
+        XCTAssertLessThan(advanced, beginner)
+    }
+
     private func frame(
         time: TimeInterval,
         kneeInteriorAngle: Double,

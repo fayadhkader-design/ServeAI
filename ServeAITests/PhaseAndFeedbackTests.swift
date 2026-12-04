@@ -85,4 +85,42 @@ final class PhaseAndFeedbackTests: XCTestCase {
             .landingFollowThrough
         )
     }
+
+    func testKineticChainPrioritizesUpstreamFaultOverSimilarDownstreamFault() {
+        let phases = [
+            PhaseScore(phase: .ballToss, score: 66, confidence: .medium, note: "Short toss-arm lift."),
+            PhaseScore(phase: .landingFollowThrough, score: 63, confidence: .medium, note: "Off-balance landing.")
+        ]
+
+        let insights = ServeFeedbackGenerator().generate(
+            from: phases,
+            metrics: [],
+            skillLevel: .intermediate
+        )
+
+        XCTAssertEqual(
+            insights.first(where: { $0.severity == .priority })?.relatedPhase,
+            .ballToss
+        )
+    }
+
+    func testFeedbackAndDrillsAdaptToSkillLevel() {
+        let phases = [
+            PhaseScore(phase: .legDrive, score: 64, confidence: .medium, note: "Limited leg drive."),
+            PhaseScore(phase: .startingStance, score: 90, confidence: .high, note: "Balanced setup.")
+        ]
+        let generator = ServeFeedbackGenerator()
+
+        let beginnerInsights = generator.generate(from: phases, metrics: [], skillLevel: .beginner)
+        let competitiveInsights = generator.generate(from: phases, metrics: [], skillLevel: .competitive)
+        let beginnerDrills = generator.selectDrills(for: beginnerInsights, skillLevel: .beginner)
+        let competitiveDrills = generator.selectDrills(for: competitiveInsights, skillLevel: .competitive)
+
+        XCTAssertNotEqual(
+            beginnerInsights.first(where: { $0.severity == .priority })?.correction,
+            competitiveInsights.first(where: { $0.severity == .priority })?.correction
+        )
+        XCTAssertTrue(beginnerDrills.allSatisfy { $0.difficulty == .beginner })
+        XCTAssertTrue(competitiveDrills.contains { $0.id == "explode-and-stick" })
+    }
 }
