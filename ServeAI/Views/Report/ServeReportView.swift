@@ -169,7 +169,7 @@ struct ServeReportView: View {
                         .font(.footnote).foregroundStyle(.secondary).padding(.top, 6)
                 }
 
-                Label("This report is stored locally. ServeAI does not identify faces or upload video in this MVP.", systemImage: "lock.shield.fill")
+                Label("This report is stored locally. ServeAI does not identify faces or upload your videos.", systemImage: "lock.shield.fill")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
