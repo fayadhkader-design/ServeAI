@@ -45,7 +45,7 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
 
         let tossSearch = boundedRange(
             lower: frames.count / 20,
-            upper: frames.count * 11 / 20,
+            upper: frames.count * 12 / 20,
             count: frames.count
         )
         let tossTrajectory = wristHeightTrajectory(in: frames, arm: tossArm)
@@ -53,12 +53,12 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             in: tossTrajectory.samples,
             range: tossSearch,
             findMaximum: true,
-            minimumProminence: tossTrajectory.isTorsoNormalized ? 0.20 : 0.07
+            minimumProminence: tossTrajectory.isTorsoNormalized ? 0.18 : 0.04
         )
 
         let loadSearch = boundedRange(
-            lower: max(frames.count / 10, tossPeak?.index ?? 0),
-            upper: frames.count * 7 / 10,
+            lower: max(frames.count / 10, tossPeak?.index ?? frames.count / 10),
+            upper: frames.count * 15 / 20,
             count: frames.count
         )
         let rootTrajectory = bodyCenterHeightTrajectory(in: frames)
@@ -66,12 +66,12 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             in: rootTrajectory.samples,
             range: loadSearch,
             findMaximum: false,
-            minimumProminence: rootTrajectory.isTorsoNormalized ? 0.08 : 0.025
+            minimumProminence: rootTrajectory.isTorsoNormalized ? 0.06 : 0.02
         )
 
         let hittingWristTrajectory = wristHeightTrajectory(in: frames, arm: hittingArm)
         let contactSearch = boundedRange(
-            lower: max(frames.count / 2, loadingLow?.index ?? frames.count / 2),
+            lower: max(frames.count * 3 / 10, loadingLow?.index ?? frames.count * 3 / 10),
             upper: frames.count * 19 / 20,
             count: frames.count
         )
@@ -79,13 +79,13 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             in: hittingWristTrajectory.samples,
             range: contactSearch,
             findMaximum: true,
-            minimumProminence: hittingWristTrajectory.isTorsoNormalized ? 0.22 : 0.07
+            minimumProminence: hittingWristTrajectory.isTorsoNormalized ? 0.20 : 0.04
         )
         let dropSearch = boundedRange(
-            lower: max(frames.count * 3 / 10, loadingLow?.index ?? 0),
+            lower: max(frames.count * 2 / 10, loadingLow?.index ?? (tossPeak?.index ?? 0)),
             upper: min(
-                frames.count * 17 / 20,
-                likelyContact?.index ?? frames.count * 17 / 20
+                frames.count * 18 / 20,
+                likelyContact?.index ?? frames.count * 18 / 20
             ),
             count: frames.count
         )
@@ -93,18 +93,17 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             in: hittingWristTrajectory.samples,
             range: dropSearch,
             findMaximum: false,
-            minimumProminence: hittingWristTrajectory.isTorsoNormalized ? 0.18 : 0.06
+            minimumProminence: hittingWristTrajectory.isTorsoNormalized ? 0.16 : 0.035
         )
 
         let bodyConfidence = frames.map(\.bodyConfidence).reduce(0, +)
             / Double(frames.count)
         let fallbackToss = frames.count * 3 / 10
-        let fallbackLoad = frames.count * 9 / 20
-        let fallbackDrop = frames.count * 13 / 20
-        let fallbackContact = frames.count * 4 / 5
         let toss = tossPeak ?? EventAnchor(index: fallbackToss, confidence: 0)
+        let fallbackContact = max(toss.index + 3, frames.count * 4 / 5)
+        let contact = likelyContact ?? EventAnchor(index: min(lastIndex, fallbackContact), confidence: 0)
+        let fallbackLoad = midpoint(toss.index, contact.index)
         let load = loadingLow ?? EventAnchor(index: fallbackLoad, confidence: 0)
-        let contact = likelyContact ?? EventAnchor(index: fallbackContact, confidence: 0)
         let derivedDrop = EventAnchor(
             index: midpoint(load.index, contact.index),
             confidence: min(load.confidence, contact.confidence) * 0.65
@@ -112,8 +111,13 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
         let drop = racketDrop ?? (
             derivedDrop.confidence > 0
                 ? derivedDrop
-                : EventAnchor(index: fallbackDrop, confidence: 0)
+                : EventAnchor(index: midpoint(load.index, contact.index), confidence: 0)
         )
+
+        let contactHalfWindow = max(1, min(2, frames.count / 25))
+        let contactStart = max(drop.index, contact.index - contactHalfWindow)
+        let contactEnd = min(lastIndex, contact.index + contactHalfWindow)
+        let pronationEnd = min(lastIndex, contactEnd + max(2, frames.count / 12))
 
         var boundaries = [
             PhaseBoundary(index: 0, confidence: bodyConfidence),
@@ -126,17 +130,17 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
             ),
             PhaseBoundary(index: drop.index, confidence: drop.confidence),
             PhaseBoundary(
-                index: midpoint(drop.index, contact.index),
+                index: midpoint(drop.index, contactStart),
                 confidence: min(drop.confidence, contact.confidence)
             ),
-            PhaseBoundary(index: contact.index, confidence: contact.confidence),
+            PhaseBoundary(index: contactStart, confidence: contact.confidence),
             PhaseBoundary(
-                index: min(lastIndex, contact.index + max(1, frames.count / 20)),
-                confidence: contact.confidence * 0.80
+                index: contactEnd,
+                confidence: contact.confidence * 0.85
             ),
             PhaseBoundary(
-                index: max(contact.index, frames.count * 9 / 10),
-                confidence: contact.confidence * 0.65
+                index: pronationEnd,
+                confidence: contact.confidence * 0.70
             ),
             PhaseBoundary(index: lastIndex, confidence: bodyConfidence)
         ]
@@ -283,9 +287,8 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
     }
 
     private func inferredHittingArm(in frames: [PoseFrame]) -> ArmSide? {
-        let candidates = Array(frames.suffix(max(3, frames.count / 2)))
-        let left = hittingArmScore(in: candidates, arm: .left)
-        let right = hittingArmScore(in: candidates, arm: .right)
+        let left = hittingArmScore(in: frames, arm: .left)
+        let right = hittingArmScore(in: frames, arm: .right)
         switch (left, right) {
         case let (left?, right?): return left >= right ? .left : .right
         case (.some, .none): return .left
@@ -295,35 +298,36 @@ struct HeuristicServePhaseDetector: ServePhaseDetecting {
     }
 
     private func hittingArmScore(in frames: [PoseFrame], arm: ArmSide) -> Double? {
-        let joint = wristJoint(for: arm)
-        let shoulderJoint: BodyJoint = arm == .left ? .leftShoulder : .rightShoulder
-        let samples = frames.compactMap { frame -> (height: Double, confidence: Double)? in
-            guard let wrist = frame.joints[joint], wrist.confidence >= 0.25 else { return nil }
-            let height: Double
-            if let shoulder = frame.joints[shoulderJoint],
-               let scale = torsoScale(in: frame),
-               scale > 0.018 {
-                height = (wrist.y - shoulder.y) / scale
-            } else {
-                height = wrist.y
+        let trajectory = wristHeightTrajectory(in: frames, arm: arm)
+        let search = boundedRange(
+            lower: frames.count / 5,
+            upper: max(frames.count / 5 + 1, frames.count * 19 / 20),
+            count: frames.count
+        )
+        let selected = trajectory.samples.filter { search.contains($0.index) }
+        guard selected.count >= 3 else { return nil }
+
+        let smoothed = selected.compactMap { sample -> TrajectorySample? in
+            let neighborhood = selected.filter { abs($0.index - sample.index) <= 2 }
+            guard neighborhood.count >= 2,
+                  let value = Geometry.percentile(neighborhood.map(\.value), 0.50) else {
+                return nil
             }
-            return (height, wrist.confidence)
+            return TrajectorySample(index: sample.index, value: value, confidence: sample.confidence)
         }
-        guard samples.count >= 2 else { return nil }
-        let half = max(1, samples.count / 2)
-        let early = Array(samples.prefix(half))
-        let late = Array(samples.suffix(half))
-        guard let low = Geometry.robustPercentile(early.map(\.height), 0.20),
-              let peak = Geometry.robustPercentile(late.map(\.height), 0.80) else {
-            return nil
-        }
-        let upwardRange = max(0, peak - low)
-        let coverage = Double(samples.count) / Double(max(frames.count, 1))
-        let confidence = samples.map(\.confidence).reduce(0, +) / Double(samples.count)
-        return min(1.5, upwardRange) / 1.5 * 0.65
-            + max(0, min(1.5, peak)) / 1.5 * 0.15
-            + coverage * 0.10
-            + confidence * 0.10
+        guard let peak = smoothed.max(by: { $0.value < $1.value }) else { return nil }
+
+        let beforePeak = smoothed.filter { $0.index <= peak.index }
+        let baseline = Geometry.robustPercentile(beforePeak.map(\.value), 0.20) ?? peak.value
+        let upwardRange = max(0, peak.value - baseline)
+        let peakProgress = Double(peak.index) / Double(max(frames.count - 1, 1))
+        let coverage = Double(selected.count) / Double(max(search.count, 1))
+        let confidence = selected.map(\.confidence).reduce(0, +) / Double(selected.count)
+        return min(1.5, upwardRange) / 1.5 * 0.45
+            + max(0, min(1.5, peak.value)) / 1.5 * 0.25
+            + peakProgress * 0.20
+            + coverage * 0.05
+            + confidence * 0.05
     }
 
     private func torsoScale(in frame: PoseFrame) -> Double? {
