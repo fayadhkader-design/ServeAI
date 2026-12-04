@@ -23,6 +23,23 @@ final class RecordingQualityTests: XCTestCase {
         XCTAssertTrue(report.issues.isEmpty)
     }
 
+    func testStandardNTSC30FPSRecordingDoesNotWarnLowFrameRate() {
+        let ntscMetadata = VideoMetadata(
+            duration: 5.0,
+            width: 1920,
+            height: 1080,
+            nominalFrameRate: 29.97,
+            usableFrames: 10,
+            sampledFrames: 10
+        )
+        let frames = (0..<10).map { fullBodyFrame(timestamp: Double($0) / 3) }
+
+        let report = RecordingQualityEvaluator().evaluate(metadata: ntscMetadata, poseFrames: frames)
+
+        XCTAssertEqual(report.status, .ready)
+        XCTAssertFalse(report.issues.contains { $0.kind == .frameRate })
+    }
+
     func testPoorTrackingAndVisibilityRejectRecording() {
         let partial = PoseFrame(
             timestamp: 0,

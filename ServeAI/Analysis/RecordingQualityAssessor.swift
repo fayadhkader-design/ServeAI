@@ -9,7 +9,8 @@ struct RecordingQualityPolicy: Sendable {
     var preferredMaximumDuration = 15.0
     var blockingShortEdge = 480
     var preferredShortEdge = 720
-    var preferredFrameRate = 30.0
+    // Allow standard NTSC 29.97 fps iPhone recordings without triggering a low-fps warning.
+    var preferredFrameRate = 29.0
     var blockingPoseCoverage = 0.45
     var preferredPoseCoverage = 0.70
     var blockingMeanConfidence = 0.35
