@@ -267,7 +267,6 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "ServeAI uses the camera to record a tennis serve for on-device movement analysis.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ServeAI preserves audio when recording serve videos, though audio is not analyzed.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ServeAI lets you choose a serve video to analyze on this device.";
-				INFOPLIST_KEY_UIAppFonts = "ArchivoBlack-Regular.ttf JetBrainsMono-Regular.ttf JetBrainsMono-Bold.ttf SpaceGrotesk-Regular.ttf SpaceGrotesk-Medium.ttf SpaceGrotesk-SemiBold.ttf SpaceGrotesk-Bold.ttf";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -300,7 +299,6 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "ServeAI uses the camera to record a tennis serve for on-device movement analysis.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ServeAI preserves audio when recording serve videos, though audio is not analyzed.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "ServeAI lets you choose a serve video to analyze on this device.";
-				INFOPLIST_KEY_UIAppFonts = "ArchivoBlack-Regular.ttf JetBrainsMono-Regular.ttf JetBrainsMono-Bold.ttf SpaceGrotesk-Regular.ttf SpaceGrotesk-Medium.ttf SpaceGrotesk-SemiBold.ttf SpaceGrotesk-Bold.ttf";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
