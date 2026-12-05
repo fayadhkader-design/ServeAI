@@ -1,9 +1,12 @@
 import AVKit
+import StoreKit
 import SwiftUI
 
 struct ServeReportView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.requestReview) private var requestReview
     @EnvironmentObject private var appModel: AppViewModel
+    @AppStorage("lastReviewPromptVersion") private var lastReviewPromptVersion = ""
     let analysis: ServeAnalysis
     let openFrameReview: () -> Void
     let openCoachAnnotation: () -> Void
@@ -202,6 +205,7 @@ struct ServeReportView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             if let url = analysis.videoURL, FileManager.default.fileExists(atPath: url.path) { player = AVPlayer(url: url) }
+            scheduleReviewPromptIfEligible()
         }
         .onDisappear { player?.pause() }
         .sheet(isPresented: $isShowingTaskExport) {
@@ -350,6 +354,23 @@ struct ServeReportView: View {
         Label(analysis.skillLevel.title, systemImage: "person.fill")
         Label(analysis.cameraAngle.title, systemImage: analysis.cameraAngle.symbol)
         Label { Text(analysis.createdAt, format: .dateTime.month(.abbreviated).day().year()) } icon: { Image(systemName: "calendar") }
+    }
+
+    private func scheduleReviewPromptIfEligible() {
+        guard analysis.source != .simulated, analysis.source != .researchCapture else { return }
+        let currentVersion = ReviewPromptPolicy.currentMarketingVersion
+        let completedCount = ReviewPromptPolicy.completedRealAnalysesCount(in: appModel.analyses)
+        guard ReviewPromptPolicy.shouldRequestReview(
+            completedRealAnalysesCount: completedCount,
+            lastPromptedVersion: lastReviewPromptVersion,
+            currentVersion: currentVersion
+        ) else { return }
+
+        lastReviewPromptVersion = currentVersion
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.2))
+            requestReview()
+        }
     }
 }
 
