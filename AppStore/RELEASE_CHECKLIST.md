@@ -23,16 +23,17 @@
 
 ## App Store Connect
 
-- [ ] Confirm active paid Apple Developer Program membership and agreements.
+- [x] Confirm active paid Apple Developer Program membership and agreements.
 - [x] Create the ServeAI app record using bundle ID `com.serveai.app`.
 - [x] Verify the deployed privacy policy and support pages at the GitHub Pages HTTPS URLs recorded in `APP_STORE_COPY.md` (HTTP 200 with matching local content on August 7, 2026).
 - [x] Replace every placeholder in the local policy/support copy without publishing private contact information.
-- [ ] Complete App Privacy as “Data Not Collected” only if the shipped build still has no transmission or third-party collection.
-- [ ] Complete age rating, content rights, category, DSA trader status, export-compliance, and availability questions.
+- [x] Complete App Privacy as “Data Not Collected” only if the shipped build still has no transmission or third-party collection.
+- [x] Complete age rating, content rights, category, DSA trader status, export-compliance, and availability questions.
 - [x] Capture updated 6.9-inch iPhone screenshots from the redesigned UI (`AppStore/Screenshots/01–05`).
 - [x] Archive, validate, and upload build `1.0 (4)` (superseding TestFlight build 3 from before the editorial redesign).
-- [ ] Add App Review contact details and the prepared review notes.
+- [x] Add App Review contact details and the prepared review notes.
 - [ ] Test through internal TestFlight before requesting external TestFlight or App Review.
+- [x] Approved by Apple App Review and live on the App Store as Version 1.0 (Build 4) on December 5, 2026: https://apps.apple.com/us/app/serveai/id6795934334
 
 ## Model truthfulness gate
 
