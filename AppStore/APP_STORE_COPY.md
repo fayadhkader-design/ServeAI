@@ -2,15 +2,22 @@
 
 ## Name
 
-ServeAI
+ServeAI: Tennis Serve Coach
 
 ## Subtitle
 
-On-device tennis serve review
+On-device video form analyzer
 
 ## Promotional text
 
-Record or import one serve, check whether the video is usable, and receive a focused on-device review with phase estimates, one coaching priority, and practical drills.
+Record or import one serve, check whether the video is usable, and receive a focused on-device review with slow-motion phase replay, one coaching priority, shareable report cards, and practical drills.
+
+## What's New in 1.0.1
+
+- Frame-by-frame slow-motion replay (0.25x, 0.5x, 1x), single-frame stepping, and accurate seeking to each detected serve phase.
+- 1-tap Shareable Serve Card so you can save or share your serve score, top focus, and next drill.
+- Switch your skill level anytime from the Home menu to tailor scoring bands and drills.
+- Video thumbnail previews when selecting a serve clip, plus 0.5x slow-mo replay directly in the report.
 
 ## Description
 
@@ -30,11 +37,11 @@ Each report can include:
 
 ServeAI is privacy-first. Analysis runs on your device, saved clips and reports remain in the app’s local storage, and the app has no account, advertising, analytics, or cloud upload.
 
-Important: ServeAI 1.0 uses body-pose heuristics, not a coach-validated tennis model. Its feedback is educational, depends on camera angle and visibility, and does not replace instruction from a qualified tennis coach. It does not provide medical advice or laboratory biomechanical measurements. The app does not track the racket or ball and does not claim racket speed, ball speed, exact three-dimensional rotation, or injury risk.
+Important: ServeAI uses body-pose heuristics, not a coach-validated tennis model. Its feedback is educational, depends on camera angle and visibility, and does not replace instruction from a qualified tennis coach. It does not provide medical advice or laboratory biomechanical measurements. The app does not track the racket or ball and does not claim racket speed, ball speed, exact three-dimensional rotation, or injury risk.
 
 ## Keywords
 
-tennis,serve,coach,video,practice,training,technique,form,motion,drills
+swing,mechanics,toss,biomechanics,drills,slowmo,practice,usta,ntrp,racket,stroke,tracker,ai
 
 ## Primary category
 
