@@ -9,6 +9,8 @@ struct ServeReportView: View {
     let openCoachAnnotation: () -> Void
     @State private var player: AVPlayer?
     @State private var isShowingTaskExport = false
+    @State private var shareImage: UIImage?
+    @State private var isShowingShareSheet = false
 
     private var strengths: [CoachingInsight] { analysis.insights.filter { $0.severity == .strength } }
     private var improvements: [CoachingInsight] { analysis.insights.filter { $0.severity != .strength } }
@@ -100,11 +102,26 @@ struct ServeReportView: View {
                             .background(.black)
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .accessibilityLabel("Analyzed serve video")
-                        HStack {
-                            Button { player.seek(to: .zero); player.play() } label: { Label("Replay", systemImage: "arrow.counterclockwise") }.buttonStyle(.bordered)
+                        HStack(spacing: 10) {
+                            Button {
+                                player.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
+                                player.play()
+                                player.rate = 1.0
+                            } label: {
+                                Label("Replay", systemImage: "arrow.counterclockwise")
+                            }
+                            .buttonStyle(.bordered)
+
+                            Button {
+                                player.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero)
+                                player.play()
+                                player.rate = 0.5
+                            } label: {
+                                Label("0.5× Slow-mo", systemImage: "tortoise.fill")
+                            }
+                            .buttonStyle(.bordered)
+
                             Spacer()
-                            Label("Pose overlay unavailable", systemImage: "figure.stand.line.dotted.figure.stand")
-                                .font(.caption).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -132,7 +149,7 @@ struct ServeReportView: View {
                         }
                     }
 
-                    ReportDisclosure(title: "Recommended drills", subtitle: "\(analysis.drills.count) focused practice options", symbol: "list.clipboard.fill") {
+                    ReportDisclosure(title: "Recommended drills", subtitle: "\(analysis.drills.count) focused practice options", symbol: "list.clipboard.fill", initiallyExpanded: true) {
                         ForEach(Array(analysis.drills.enumerated()), id: \.element.id) { index, drill in
                             DrillDetail(number: index + 1, drill: drill)
                             if drill.id != analysis.drills.last?.id { Divider().padding(.vertical, 10) }
@@ -193,13 +210,35 @@ struct ServeReportView: View {
                 suggestedAssignment: appModel.activePilotSlot?.assignment
             )
         }
+        .sheet(isPresented: $isShowingShareSheet) {
+            if let shareImage {
+                ActivityShareSheet(items: [shareImage])
+                    .presentationDetents([.medium, .large])
+            }
+        }
     }
 
     private var reportHeader: some View {
-        HStack {
+        HStack(spacing: 8) {
             Text(analysis.source == .researchCapture ? "Research sample" : "Serve report")
                 .font(ServeAITheme.display(.title2, size: 25))
             Spacer()
+            if analysis.source != .researchCapture {
+                Button {
+                    if let image = ServeShareCardRenderer.renderImage(for: analysis) {
+                        shareImage = image
+                        isShowingShareSheet = true
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(ServeAITheme.ink)
+                        .frame(width: 44, height: 44)
+                        .background(ServeAITheme.surface, in: Circle())
+                }
+                .accessibilityLabel("Share serve report card")
+                .accessibilityHint("Creates a shareable image card of this serve report")
+            }
             Button("Done") { dismiss() }
                 .font(ServeAITheme.body(.subheadline, size: 15, weight: .semibold))
                 .foregroundStyle(ServeAITheme.brand)
@@ -268,19 +307,7 @@ struct ServeReportView: View {
     }
 
     private var grade: String {
-        switch analysis.overallScore {
-        case 93...: "A+"
-        case 90...: "A"
-        case 87...: "A−"
-        case 83...: "B+"
-        case 80...: "B"
-        case 77...: "B−"
-        case 73...: "C+"
-        case 70...: "C"
-        case 67...: "C−"
-        case 60...: "D"
-        default: "F"
-        }
+        ServeScoreGrade.letter(for: analysis.overallScore)
     }
 
     private var coachLine: String {
