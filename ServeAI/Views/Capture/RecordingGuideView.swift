@@ -1,5 +1,7 @@
+import AVFoundation
 import PhotosUI
 import SwiftUI
+import UIKit
 
 struct RecordingGuideView: View {
     @Environment(\.dismiss) private var dismiss
@@ -7,6 +9,7 @@ struct RecordingGuideView: View {
     @State private var angle: CameraAngle = .side
     @State private var photoItem: PhotosPickerItem?
     @State private var importedURL: URL?
+    @State private var previewThumbnail: UIImage?
     @State private var isImporting = false
     @State private var importError: ServeAIError?
 
@@ -22,7 +25,8 @@ struct RecordingGuideView: View {
                 PhotosPicker(selection: $photoItem, matching: .videos) {
                     DropZone(
                         isImporting: isImporting,
-                        filename: importedURL?.lastPathComponent
+                        filename: importedURL?.lastPathComponent,
+                        thumbnail: previewThumbnail
                     )
                 }
                 .buttonStyle(.plain)
@@ -158,13 +162,16 @@ struct RecordingGuideView: View {
         guard let item else { return }
         isImporting = true
         importedURL = nil
+        previewThumbnail = nil
         importError = nil
         Task {
             do {
                 guard let video = try await item.loadTransferable(type: ImportedVideo.self) else {
                     throw ServeAIError.unsupportedVideo
                 }
+                let thumb = await generateThumbnail(for: video.url)
                 importedURL = video.url
+                previewThumbnail = thumb
                 isImporting = false
             } catch {
                 isImporting = false
@@ -172,48 +179,104 @@ struct RecordingGuideView: View {
             }
         }
     }
+
+    private func generateThumbnail(for url: URL) async -> UIImage? {
+        await Task.detached(priority: .userInitiated) {
+            let asset = AVURLAsset(url: url)
+            let generator = AVAssetImageGenerator(asset: asset)
+            generator.appliesPreferredTrackTransform = true
+            generator.maximumSize = CGSize(width: 900, height: 900)
+            let time = CMTime(seconds: 0.15, preferredTimescale: 600)
+            guard let cgImage = try? generator.copyCGImage(at: time, actualTime: nil) else {
+                return nil
+            }
+            return UIImage(cgImage: cgImage)
+        }.value
+    }
 }
 
 private struct DropZone: View {
     let isImporting: Bool
     let filename: String?
+    let thumbnail: UIImage?
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(filename == nil ? ServeAITheme.ink.opacity(0.04) : ServeAITheme.brand.opacity(0.09))
+
+            if let thumbnail {
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, minHeight: 300, maxHeight: 300)
+                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay {
+                        LinearGradient(
+                            colors: [.clear, ServeAITheme.background.opacity(0.86)],
+                            startPoint: .center,
+                            endPoint: .bottom
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+            } else {
+                ServeAICourtTexture(opacity: 0.035)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(
                     filename == nil ? ServeAITheme.ink.opacity(0.24) : ServeAITheme.brand.opacity(0.56),
-                    style: StrokeStyle(lineWidth: 1, dash: [7, 7])
+                    style: StrokeStyle(lineWidth: 1, dash: thumbnail == nil ? [7, 7] : [])
                 )
-            ServeAICourtTexture(opacity: 0.035)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            VStack(spacing: 12) {
-                if isImporting {
-                    ProgressView()
-                        .controlSize(.large)
-                        .tint(ServeAITheme.brand)
-                } else {
-                    Image(systemName: filename == nil ? "arrow.up.circle.fill" : "film.fill")
-                        .font(.system(size: 36, weight: .semibold))
-                        .foregroundStyle(filename == nil ? ServeAITheme.ink : ServeAITheme.brand)
+
+            if thumbnail != nil {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 10) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(ServeAITheme.brand)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Serve clip ready")
+                                .font(ServeAITheme.body(.subheadline, size: 15, weight: .semibold))
+                                .foregroundStyle(ServeAITheme.ink)
+                            Text("Tap to choose a different video")
+                                .font(ServeAITheme.body(.caption, size: 12))
+                                .foregroundStyle(ServeAITheme.mutedInk)
+                        }
+                        Spacer()
+                    }
+                    .padding(16)
                 }
-                Text(isImporting ? "Importing your serve" : (filename ?? "Tap to add your serve"))
-                    .font(ServeAITheme.body(.headline, size: 17, weight: .semibold))
-                    .foregroundStyle(ServeAITheme.ink)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                Text(filename == nil ? "Record now or choose a video from your camera roll." : "The clip is ready. Check the view before analysis.")
-                    .font(ServeAITheme.body(.subheadline, size: 14))
-                    .foregroundStyle(ServeAITheme.mutedInk)
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(4)
+            } else {
+                VStack(spacing: 12) {
+                    if isImporting {
+                        ProgressView()
+                            .controlSize(.large)
+                            .tint(ServeAITheme.brand)
+                    } else {
+                        Image(systemName: filename == nil ? "arrow.up.circle.fill" : "film.fill")
+                            .font(.system(size: 36, weight: .semibold))
+                            .foregroundStyle(filename == nil ? ServeAITheme.ink : ServeAITheme.brand)
+                    }
+                    Text(isImporting ? "Importing your serve" : (filename ?? "Tap to add your serve"))
+                        .font(ServeAITheme.body(.headline, size: 17, weight: .semibold))
+                        .foregroundStyle(ServeAITheme.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                    Text(filename == nil ? "Record now or choose a video from your camera roll." : "The clip is ready. Check the view before analysis.")
+                        .font(ServeAITheme.body(.subheadline, size: 14))
+                        .foregroundStyle(ServeAITheme.mutedInk)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(4)
+                }
+                .padding(28)
             }
-            .padding(28)
         }
-        .frame(minHeight: 300)
+        .frame(minHeight: 300, maxHeight: 300)
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(filename == nil ? "Choose a serve video" : "Selected video \(filename ?? "")")
