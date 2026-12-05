@@ -1,13 +1,18 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(\.openURL) private var openURL
     let analyses: [ServeAnalysis]
+    @Binding var selectedSkill: SkillLevel
     let analyze: () -> Void
     let open: (UUID) -> Void
     let showHistory: () -> Void
     let showProgress: () -> Void
     let importCoachTask: () -> Void
     let startPilotCapture: () -> Void
+
+    private static let supportURL = URL(string: "https://fayadhkader-design.github.io/ServeAI/support.html")!
+    private static let writeReviewURL = URL(string: "https://apps.apple.com/us/app/serveai/id6795934334?action=write-review")!
 
     private var latest: ServeAnalysis? { analyses.first }
 
@@ -247,6 +252,29 @@ struct HomeView: View {
         Menu {
             Button(action: showHistory) { Label("My clips", systemImage: "film.stack") }
             Button(action: showProgress) { Label("Progress", systemImage: "chart.xyaxis.line") }
+            Divider()
+            Menu {
+                ForEach(SkillLevel.allCases) { level in
+                    Button {
+                        selectedSkill = level
+                    } label: {
+                        if selectedSkill == level {
+                            Label(level.title, systemImage: "checkmark")
+                        } else {
+                            Text(level.title)
+                        }
+                    }
+                }
+            } label: {
+                Label("Skill level: \(selectedSkill.title)", systemImage: "person.fill")
+            }
+            Divider()
+            Button { openURL(Self.supportURL) } label: {
+                Label("Send feedback", systemImage: "envelope")
+            }
+            Button { openURL(Self.writeReviewURL) } label: {
+                Label("Rate ServeAI", systemImage: "star")
+            }
 #if DEBUG
             Divider()
             Button(action: importCoachTask) { Label("Import coach task", systemImage: "person.crop.rectangle.stack") }
@@ -335,6 +363,7 @@ struct AnalysisRow: View {
     NavigationStack {
         HomeView(
             analyses: MockData.history,
+            selectedSkill: .constant(.intermediate),
             analyze: {},
             open: { _ in },
             showHistory: {},

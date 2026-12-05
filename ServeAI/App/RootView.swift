@@ -34,10 +34,16 @@ struct RootView: View {
 
     private var appShell: some View {
         NavigationStack(path: $appModel.path) {
-            MainTabView(appModel: appModel)
-                .navigationDestination(for: AppRoute.self) { route in
-                    destination(for: route)
-                }
+            MainTabView(
+                appModel: appModel,
+                selectedSkill: Binding(
+                    get: { skillLevel },
+                    set: { skillLevelRaw = $0.rawValue }
+                )
+            )
+            .navigationDestination(for: AppRoute.self) { route in
+                destination(for: route)
+            }
         }
         .environmentObject(appModel)
     }
@@ -99,6 +105,7 @@ struct RootView: View {
 
 private struct MainTabView: View {
     @ObservedObject var appModel: AppViewModel
+    @Binding var selectedSkill: SkillLevel
 
     private var coachingAnalyses: [ServeAnalysis] {
         appModel.analyses.filter { $0.source != .researchCapture }
@@ -107,6 +114,7 @@ private struct MainTabView: View {
     var body: some View {
         HomeView(
             analyses: coachingAnalyses,
+            selectedSkill: $selectedSkill,
             analyze: appModel.showGuide,
             open: appModel.showReport,
             showHistory: appModel.showHistory,
