@@ -2,15 +2,15 @@
 
 ## Name
 
-ServeAI: Tennis Serve Coach
+ServeAI - Tennis Serve Form
 
 ## Subtitle
 
-On-device video form analyzer
+On-device video coach & replay
 
 ## Promotional text
 
-Record or import one serve, check whether the video is usable, and receive a focused on-device review with slow-motion phase replay, one coaching priority, shareable report cards, and practical drills.
+Record or import one serve for on-device analysis with slow-mo phase replay, one clear coaching priority, shareable serve cards, and practical drills.
 
 ## What's New in 1.0.1
 

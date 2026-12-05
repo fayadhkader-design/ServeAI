@@ -34,6 +34,7 @@
 - [x] Add App Review contact details and the prepared review notes.
 - [ ] Test through internal TestFlight before requesting external TestFlight or App Review.
 - [x] Approved by Apple App Review and live on the App Store as Version 1.0 (Build 4) on December 5, 2026: https://apps.apple.com/us/app/serveai/id6795934334
+- [x] Uploaded and submitted Version 1.0.1 (Build 5) to App Review on December 5, 2026 (slow-mo frame review, Share Card, Skill Level menu, review prompt, captioned 6.9-inch screenshots, ASO metadata).
 
 ## Model truthfulness gate
 
