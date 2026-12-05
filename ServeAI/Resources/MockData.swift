@@ -10,16 +10,16 @@ enum MockData {
     ) -> ServeAnalysis {
         func adjusted(_ value: Int) -> Int { max(0, min(100, value + scoreOffset)) }
         let scores: [PhaseScore] = [
-            PhaseScore(phase: .startingStance, score: adjusted(82), confidence: .high, note: "Balanced platform stance with a stable base."),
-            PhaseScore(phase: .ballToss, score: adjusted(61), confidence: .medium, note: "The tossing wrist peaks slightly behind the front shoulder line."),
-            PhaseScore(phase: .loading, score: adjusted(73), confidence: .high, note: "Knee bend is visible and remains centered."),
-            PhaseScore(phase: .trophyPosition, score: adjusted(78), confidence: .high, note: "Shoulder tilt and hitting-elbow spacing are well organized."),
-            PhaseScore(phase: .legDrive, score: adjusted(68), confidence: .medium, note: "Knee extension begins, but the center moves sideways before rising."),
-            PhaseScore(phase: .racketDrop, score: nil, confidence: .low, note: "Insufficient visibility — the racket head blends into the background."),
-            PhaseScore(phase: .upwardAcceleration, score: adjusted(72), confidence: .medium, note: "The hitting wrist accelerates upward after the legs extend."),
-            PhaseScore(phase: .contactPosition, score: adjusted(76), confidence: .medium, note: "Arm extension is good; the head begins dropping just before contact."),
-            PhaseScore(phase: .pronation, score: nil, confidence: .low, note: "Insufficient visibility — forearm rotation is partially obscured."),
-            PhaseScore(phase: .landingFollowThrough, score: adjusted(84), confidence: .high, note: "The landing is controlled with momentum moving into the court.")
+            PhaseScore(phase: .startingStance, score: adjusted(82), confidence: .high, note: "Balanced platform stance with a stable base.", startTime: 0.2, endTime: 1.0),
+            PhaseScore(phase: .ballToss, score: adjusted(61), confidence: .medium, note: "The tossing wrist peaks slightly behind the front shoulder line.", startTime: 1.1, endTime: 1.9),
+            PhaseScore(phase: .loading, score: adjusted(73), confidence: .high, note: "Knee bend is visible and remains centered.", startTime: 1.8, endTime: 2.4),
+            PhaseScore(phase: .trophyPosition, score: adjusted(78), confidence: .high, note: "Shoulder tilt and hitting-elbow spacing are well organized.", startTime: 2.3, endTime: 2.7),
+            PhaseScore(phase: .legDrive, score: adjusted(68), confidence: .medium, note: "Knee extension begins, but the center moves sideways before rising.", startTime: 2.7, endTime: 3.1),
+            PhaseScore(phase: .racketDrop, score: nil, confidence: .low, note: "Insufficient visibility — the racket head blends into the background.", startTime: 2.9, endTime: 3.2),
+            PhaseScore(phase: .upwardAcceleration, score: adjusted(72), confidence: .medium, note: "The hitting wrist accelerates upward after the legs extend.", startTime: 3.2, endTime: 3.5),
+            PhaseScore(phase: .contactPosition, score: adjusted(76), confidence: .medium, note: "Arm extension is good; the head begins dropping just before contact.", startTime: 3.5, endTime: 3.7),
+            PhaseScore(phase: .pronation, score: nil, confidence: .low, note: "Insufficient visibility — forearm rotation is partially obscured.", startTime: 3.7, endTime: 4.1),
+            PhaseScore(phase: .landingFollowThrough, score: adjusted(84), confidence: .high, note: "The landing is controlled with momentum moving into the court.", startTime: 4.1, endTime: 5.5)
         ]
         let generator = ServeFeedbackGenerator()
         let metrics = [

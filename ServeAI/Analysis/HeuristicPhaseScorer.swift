@@ -16,16 +16,23 @@ struct HeuristicPhaseScorer: Sendable {
     ) -> [PhaseScore] {
         let hittingArm = hittingArm(in: frames, phases: phases)
         return ServePhaseKind.allCases.map { phase in
-            guard let timing = phases.first(where: { $0.phase == phase }),
-                  timing.confidence >= 0.35 else {
+            let timing = phases.first(where: { $0.phase == phase })
+            guard let timing, timing.confidence >= 0.35 else {
                 return unavailable(
                     phase,
                     "The body-joint event for this phase could not be anchored reliably; a proportional fallback was not scored."
-                )
+                ).withTiming(startTime: timing?.startTime, endTime: timing?.endTime)
             }
             let phaseFrames = evidenceFrames(for: phase, in: frames, phases: phases)
             guard !phaseFrames.isEmpty else {
-                return PhaseScore(phase: phase, score: nil, confidence: .low, note: "Insufficient visibility — this phase could not be isolated.")
+                return PhaseScore(
+                    phase: phase,
+                    score: nil,
+                    confidence: .low,
+                    note: "Insufficient visibility — this phase could not be isolated.",
+                    startTime: timing.startTime,
+                    endTime: timing.endTime
+                )
             }
             return score(
                 phase,
@@ -33,7 +40,7 @@ struct HeuristicPhaseScorer: Sendable {
                 hittingArm: hittingArm,
                 cameraAngle: cameraAngle,
                 skillLevel: skillLevel
-            )
+            ).withTiming(startTime: timing.startTime, endTime: timing.endTime)
         }
     }
 

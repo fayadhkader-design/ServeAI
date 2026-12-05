@@ -7,8 +7,50 @@ struct PhaseScore: Codable, Identifiable, Hashable, Sendable {
     let score: Int?
     let confidence: ConfidenceLevel
     let note: String
+    let startTime: TimeInterval?
+    let endTime: TimeInterval?
+
+    init(
+        phase: ServePhaseKind,
+        score: Int?,
+        confidence: ConfidenceLevel,
+        note: String,
+        startTime: TimeInterval? = nil,
+        endTime: TimeInterval? = nil
+    ) {
+        self.phase = phase
+        self.score = score
+        self.confidence = confidence
+        self.note = note
+        self.startTime = startTime
+        self.endTime = endTime
+    }
 
     var displayScore: String { score.map(String.init) ?? "—" }
+
+    var midpointTime: TimeInterval? {
+        switch (startTime, endTime) {
+        case let (start?, end?):
+            return (start + end) * 0.5
+        case let (start?, nil):
+            return start
+        case let (nil, end?):
+            return end
+        case (nil, nil):
+            return nil
+        }
+    }
+
+    func withTiming(startTime: TimeInterval?, endTime: TimeInterval?) -> PhaseScore {
+        PhaseScore(
+            phase: phase,
+            score: score,
+            confidence: confidence,
+            note: note,
+            startTime: startTime,
+            endTime: endTime
+        )
+    }
 }
 
 struct JointMeasurement: Codable, Identifiable, Hashable, Sendable {
