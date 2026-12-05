@@ -1,11 +1,11 @@
 # ServeAI
 
-ServeAI is a native iPhone MVP for recording or importing one tennis serve and receiving structured, confidence-aware coaching feedback. It is built with SwiftUI, MVVM, AVFoundation, PhotosPicker, Apple Vision, Swift Charts, SwiftData, and async/await.
+ServeAI is a native iPhone app for recording or importing one tennis serve and receiving structured, confidence-aware coaching feedback. It is built with SwiftUI, MVVM, AVFoundation, PhotosPicker, Apple Vision, Swift Charts, SwiftData, and async/await.
 
 ![Platform](https://img.shields.io/badge/platform-iOS%2017%2B-0A84FF)
 ![Swift](https://img.shields.io/badge/Swift-native-F05138)
 ![Privacy](https://img.shields.io/badge/analysis-on--device-B7FF2A)
-![Status](https://img.shields.io/badge/status-TestFlight%20beta-18C3E8)
+[![App Store](https://img.shields.io/badge/App%20Store-v1.0%20Live-34C759)](https://apps.apple.com/us/app/serveai/id6795934334)
 
 <p align="center">
   <img src="AppStore/Screenshots/01-home-6.9-inch.jpg" alt="ServeAI home screen" width="320">
@@ -16,11 +16,11 @@ ServeAI is a native iPhone MVP for recording or importing one tennis serve and r
 - Generic-device iOS Release build succeeds with store validation enabled.
 - 130 native iOS tests pass (1 hardware-only test skipped), 162 training/governance/release tests pass (1 skipped), and 11 annotation-portal tests pass.
 - Release packaging excludes unvalidated and commercially uncleared model artifacts, and gates internal pilot-capture and coach-calibration tools behind `#if DEBUG`.
-- Build 1.0 (4) is prepared for TestFlight and App Store submission with refreshed 6.9-inch screenshots of the editorial UI.
+- Version 1.0 (Build 4) is [live on the App Store](https://apps.apple.com/us/app/serveai/id6795934334) (approved December 5, 2026) with refreshed 6.9-inch screenshots of the editorial UI.
 
-ServeAI remains a validation beta. The shipping path uses Apple Vision pose
-estimation plus transparent geometry and scoring rules; its coaching output is
-educational and is not represented as coach-validated biomechanics.
+ServeAI 1.0 ships on Apple Vision pose estimation plus transparent geometry and
+scoring rules; its coaching output is educational and is not represented as
+coach-validated biomechanics.
 
 ## Requirements
 
