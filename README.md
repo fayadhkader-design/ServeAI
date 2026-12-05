@@ -14,7 +14,7 @@ ServeAI is a native iPhone app for recording or importing one tennis serve and r
 ## Validation snapshot
 
 - Generic-device iOS Release build succeeds with store validation enabled.
-- 130 native iOS tests pass (1 hardware-only test skipped), 162 training/governance/release tests pass (1 skipped), and 11 annotation-portal tests pass.
+- 136 native iOS tests pass (1 hardware-only test skipped), 162 training/governance/release tests pass (1 skipped), and 11 annotation-portal tests pass.
 - Release packaging excludes unvalidated and commercially uncleared model artifacts, and gates internal pilot-capture and coach-calibration tools behind `#if DEBUG`.
 - Version 1.0 (Build 4) is [live on the App Store](https://apps.apple.com/us/app/serveai/id6795934334) (approved December 5, 2026) with refreshed 6.9-inch screenshots of the editorial UI.
 
