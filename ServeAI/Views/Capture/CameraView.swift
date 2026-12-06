@@ -16,7 +16,7 @@ struct CameraView: View {
                     Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 44, height: 44).background(.black.opacity(0.5), in: Circle()) }
                         .accessibilityLabel("Cancel recording")
                     Spacer()
-                    Text(angle.title.uppercased())
+                    Text("\(angle.title.uppercased()) · \(camera.activeFrameRate) FPS")
                         .font(ServeAITheme.mono(.caption, size: 10, bold: true))
                         .tracking(0.8)
                         .foregroundStyle(ServeAITheme.brand)
