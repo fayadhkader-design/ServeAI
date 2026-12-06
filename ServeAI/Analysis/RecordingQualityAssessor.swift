@@ -162,41 +162,179 @@ struct RecordingQualityEvaluator: Sendable {
         }
 
         if fullBodyCoverage < policy.blockingFullBodyCoverage {
+            let missingHint = missingRegionHint(in: poseFrames)
             issues.append(.init(
                 kind: .fullBodyVisibility,
                 severity: .blocking,
-                title: "Full body is not visible enough",
-                detail: "Key upper- and lower-body joints are visible together in only \(percent(fullBodyCoverage)) of sampled frames.",
-                recovery: "Step the camera back and keep head, hands, and feet inside the frame for the entire serve."
+                title: missingHint.blockingTitle,
+                detail: "\(missingHint.detail) Full-body joints were visible together in only \(percent(fullBodyCoverage)) of sampled frames.",
+                recovery: missingHint.recovery
             ))
         } else if fullBodyCoverage < policy.preferredFullBodyCoverage {
+            let missingHint = missingRegionHint(in: poseFrames)
             issues.append(.init(
                 kind: .fullBodyVisibility,
                 severity: .advisory,
-                title: "Some joints leave the frame",
-                detail: "Full-body coverage is \(percent(fullBodyCoverage)).",
-                recovery: "Leave more space above the tossing hand and around both feet."
+                title: missingHint.advisoryTitle,
+                detail: "\(missingHint.detail) Full-body coverage is \(percent(fullBodyCoverage)).",
+                recovery: missingHint.recovery
             ))
         }
 
+        let edgeHint = clippedEdgeHint(in: poseFrames)
         if edgeClippingRatio > policy.blockingEdgeClippingRatio {
             issues.append(.init(
                 kind: .edgeClipping,
                 severity: .blocking,
-                title: "Player is too close to the frame edge",
-                detail: "The detected pose touches an edge in \(percent(edgeClippingRatio)) of tracked frames.",
-                recovery: "Recenter the camera and leave a clear margin around the full service motion."
+                title: edgeHint.blockingTitle,
+                detail: "\(edgeHint.detail) The detected pose touches an edge in \(percent(edgeClippingRatio)) of tracked frames.",
+                recovery: edgeHint.recovery
             ))
         } else if edgeClippingRatio > policy.preferredMaximumEdgeClippingRatio {
             issues.append(.init(
                 kind: .edgeClipping,
                 severity: .advisory,
-                title: "Framing is tight",
-                detail: "The detected pose approaches an edge in \(percent(edgeClippingRatio)) of tracked frames.",
-                recovery: "Move the camera slightly farther back before the next serve."
+                title: edgeHint.advisoryTitle,
+                detail: "\(edgeHint.detail) The detected pose approaches an edge in \(percent(edgeClippingRatio)) of tracked frames.",
+                recovery: edgeHint.recovery
+            ))
+        } else if hasTopReachClipping(in: poseFrames) {
+            issues.append(.init(
+                kind: .edgeClipping,
+                severity: .advisory,
+                title: "Overhead reach clipped at top edge",
+                detail: "Your extended hand reached the very top border of the frame, leaving little or no room for the toss and racket.",
+                recovery: "Step back 3–4 feet or tilt the phone slightly up to leave about 25% open headroom above your head."
             ))
         }
         return issues
+    }
+
+    private struct FramingHint {
+        let blockingTitle: String
+        let advisoryTitle: String
+        let detail: String
+        let recovery: String
+    }
+
+    private func missingRegionHint(in poseFrames: [PoseFrame]) -> FramingHint {
+        guard !poseFrames.isEmpty else {
+            return FramingHint(
+                blockingTitle: "Full body is not visible enough",
+                advisoryTitle: "Some joints leave the frame",
+                detail: "Key upper- and lower-body joints could not be tracked together.",
+                recovery: "Step the camera back 10–15 feet and keep head, hands, and both feet inside the frame."
+            )
+        }
+        let count = Double(poseFrames.count)
+        let missingHands = Double(poseFrames.filter {
+            ($0.joints[.leftWrist]?.confidence ?? 0) < 0.25 || ($0.joints[.rightWrist]?.confidence ?? 0) < 0.25
+        }.count) / count
+        let missingFeet = Double(poseFrames.filter {
+            ($0.joints[.leftAnkle]?.confidence ?? 0) < 0.25 || ($0.joints[.rightAnkle]?.confidence ?? 0) < 0.25
+        }.count) / count
+
+        switch (missingHands >= 0.35, missingFeet >= 0.35) {
+        case (true, true):
+            return FramingHint(
+                blockingTitle: "Hands and feet leave the frame",
+                advisoryTitle: "Hands and feet clip out of frame",
+                detail: "Both your upper reach and feet dropped out of view during the motion.",
+                recovery: "Back the phone up 3–5 feet so both feet sit near the bottom margin with ~25% headroom above your head."
+            )
+        case (true, false):
+            return FramingHint(
+                blockingTitle: "Hands leave the frame overhead",
+                advisoryTitle: "Tossing or hitting hand clips out",
+                detail: "One or both wrists disappeared during the toss or overhead reach.",
+                recovery: "Leave about 25–30% open space above your head (step back 3–4 feet or tilt slightly up) so the toss and racket stay visible."
+            )
+        case (false, true):
+            return FramingHint(
+                blockingTitle: "Feet are cut off at the bottom",
+                advisoryTitle: "Feet leave the bottom of the frame",
+                detail: "Your ankles or feet dropped below the bottom border during setup or landing.",
+                recovery: "Step the camera back a few feet or tilt slightly down so both feet stay inside the frame."
+            )
+        case (false, false):
+            return FramingHint(
+                blockingTitle: "Full body is not visible enough",
+                advisoryTitle: "Some joints leave the frame",
+                detail: "Key upper- and lower-body joints were not visible together consistently.",
+                recovery: "Keep the phone stationary 10–15 feet away with head, hands, and both feet visible throughout the serve."
+            )
+        }
+    }
+
+    private func clippedEdgeHint(in poseFrames: [PoseFrame]) -> FramingHint {
+        var topHits = 0
+        var bottomHits = 0
+        var leftHits = 0
+        var rightHits = 0
+
+        for frame in poseFrames {
+            let points = frame.joints.values.filter { $0.confidence >= 0.25 }
+            if points.contains(where: { $0.y > 0.96 }) { topHits += 1 }
+            if points.contains(where: { $0.y < 0.04 }) { bottomHits += 1 }
+            if points.contains(where: { $0.x < 0.035 }) { leftHits += 1 }
+            if points.contains(where: { $0.x > 0.965 }) { rightHits += 1 }
+        }
+
+        let ranked: [(String, Int)] = [
+            ("top", topHits),
+            ("bottom", bottomHits),
+            ("left", leftHits),
+            ("right", rightHits)
+        ].sorted { $0.1 > $1.1 }
+
+        guard let primary = ranked.first, primary.1 > 0 else {
+            return FramingHint(
+                blockingTitle: "Player is too close to the frame edge",
+                advisoryTitle: "Framing is tight",
+                detail: "Your body moves very close to the edge of the video.",
+                recovery: "Recenter the camera and leave a clear margin around the full service motion."
+            )
+        }
+
+        switch primary.0 {
+        case "top":
+            return FramingHint(
+                blockingTitle: "Top edge clips your overhead reach",
+                advisoryTitle: "Tight headroom at the top edge",
+                detail: "Your extended hand or head reached the top border of the frame.",
+                recovery: "Step back 3–4 feet or tilt slightly up to leave ~25% open headroom above your head for the toss and racket."
+            )
+        case "bottom":
+            return FramingHint(
+                blockingTitle: "Bottom edge cuts off your feet",
+                advisoryTitle: "Feet sit too close to the bottom edge",
+                detail: "Your feet approached or crossed the bottom border of the frame.",
+                recovery: "Move the camera back a few feet or tilt slightly down so both feet stay visible through the landing."
+            )
+        case "left":
+            return FramingHint(
+                blockingTitle: "Left edge clips your motion",
+                advisoryTitle: "Framing is tight on the left edge",
+                detail: "Your stance or follow-through moved right up against the left border.",
+                recovery: "Pan slightly left or step back so your full toss and landing stay centered."
+            )
+        default:
+            return FramingHint(
+                blockingTitle: "Right edge clips your motion",
+                advisoryTitle: "Framing is tight on the right edge",
+                detail: "Your stance or follow-through moved right up against the right border.",
+                recovery: "Pan slightly right or step back so your full toss and landing stay centered."
+            )
+        }
+    }
+
+    private func hasTopReachClipping(in poseFrames: [PoseFrame]) -> Bool {
+        let topReachCount = poseFrames.filter { frame in
+            let leftY = (frame.joints[.leftWrist]?.confidence ?? 0) >= 0.35 ? (frame.joints[.leftWrist]?.y ?? 0) : 0
+            let rightY = (frame.joints[.rightWrist]?.confidence ?? 0) >= 0.35 ? (frame.joints[.rightWrist]?.y ?? 0) : 0
+            return max(leftY, rightY) > 0.97
+        }.count
+        return topReachCount >= 1
     }
 
     private func hasFullBody(_ frame: PoseFrame) -> Bool {
