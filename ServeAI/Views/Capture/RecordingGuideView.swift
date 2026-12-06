@@ -21,6 +21,9 @@ struct RecordingGuideView: View {
                 header
                 anglePicker
                 if let pilotSlot { pilotBrief(pilotSlot) }
+                if importedURL == nil {
+                    FramingReferenceCard(angle: angle)
+                }
 
                 PhotosPicker(selection: $photoItem, matching: .videos) {
                     DropZone(
@@ -276,7 +279,7 @@ private struct DropZone: View {
                 .padding(28)
             }
         }
-        .frame(minHeight: 300, maxHeight: 300)
+        .frame(minHeight: thumbnail == nil ? 210 : 280, maxHeight: thumbnail == nil ? 230 : 280)
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(filename == nil ? "Choose a serve video" : "Selected video \(filename ?? "")")
