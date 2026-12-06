@@ -34,7 +34,8 @@
 - [x] Add App Review contact details and the prepared review notes.
 - [ ] Test through internal TestFlight before requesting external TestFlight or App Review.
 - [x] Approved by Apple App Review and live on the App Store as Version 1.0 (Build 4) on December 5, 2026: https://apps.apple.com/us/app/serveai/id6795934334
-- [x] Uploaded and submitted Version 1.0.1 (Build 5) to App Review on December 5, 2026 (slow-mo frame review, Share Card, Skill Level menu, review prompt, captioned 6.9-inch screenshots, ASO metadata).
+- [x] Uploaded and submitted Version 1.0.1 (Build 5) to App Review on December 5, 2026 — approved and live on the App Store on December 6, 2026.
+- [x] Uploaded and submitted Version 1.0.2 (Build 6) to App Review on December 6, 2026 (visual framing headroom guide, 1080p 60 fps in-app capture + angle/Slo-Mo tips, edge-specific out-of-frame diagnostics, per-phase & angle-filtered Progress trends).
 
 ## Model truthfulness gate
 
