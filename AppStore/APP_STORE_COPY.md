@@ -14,7 +14,8 @@ Record or import one serve for on-device analysis with slow-mo phase replay, one
 
 ## What's New in 1.0.2
 
-- Visual framing headroom guide right on the capture/import screen showing good framing vs. top-edge clipping.
+- Visual framing headroom guide right on the capture/import screen showing good framing vs. top-edge clipping, plus side vs. rear angle tips and 60 fps / Slo-Mo guidance.
+- Built-in camera now automatically records at 60 fps (1080p) on supported iPhones for sharper contact and trophy frames.
 - Edge-specific recording diagnostics that pinpoint exactly what went out of frame (overhead reach, feet, or side edge) and how to fix the next shot.
 - Per-phase Progress trends (Overall, Ball toss, Loading, Leg drive, Contact, Follow-through) with Side/Rear camera-angle filtering so you can track one specific habit across weeks.
 
