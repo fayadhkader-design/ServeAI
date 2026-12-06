@@ -12,6 +12,12 @@ On-device video coach & replay
 
 Record or import one serve for on-device analysis with slow-mo phase replay, one clear coaching priority, shareable serve cards, and practical drills.
 
+## What's New in 1.0.2
+
+- Visual framing headroom guide right on the capture/import screen showing good framing vs. top-edge clipping.
+- Edge-specific recording diagnostics that pinpoint exactly what went out of frame (overhead reach, feet, or side edge) and how to fix the next shot.
+- Per-phase Progress trends (Overall, Ball toss, Loading, Leg drive, Contact, Follow-through) with Side/Rear camera-angle filtering so you can track one specific habit across weeks.
+
 ## What's New in 1.0.1
 
 - Frame-by-frame slow-motion replay (0.25x, 0.5x, 1x), single-frame stepping, and accurate seeking to each detected serve phase.
