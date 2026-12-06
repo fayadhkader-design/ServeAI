@@ -126,10 +126,11 @@ struct RecordingGuideView: View {
         GuideTag(text: angle == .side ? "SIDE ANGLE" : "REAR ANGLE")
         if let pilotSlot, pilotSlot.isFailureExample {
             GuideTag(text: pilotSlot.recordingIssueTags.map { $0.title.uppercased() }.joined(separator: " · "))
+            GuideTag(text: "3–8 SECONDS")
         } else {
-            GuideTag(text: "FULL BODY IN FRAME")
+            GuideTag(text: "FULL BODY")
+            GuideTag(text: "60+ FPS OR SLO-MO")
         }
-        GuideTag(text: "3–8 SECONDS")
     }
 
     private func pilotBrief(_ slot: CapturePlanSlot) -> some View {

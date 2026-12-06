@@ -33,14 +33,29 @@ struct FramingReferenceCard: View {
                 )
             }
 
-            Text("Stand 10–15 ft back with the phone stationary. Leave about a quarter of the frame open above your head so your toss and extended reach never clip the top edge.")
-                .font(ServeAITheme.body(.caption, size: 12))
-                .foregroundStyle(ServeAITheme.mutedInk)
-                .lineSpacing(3)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(angleSummary)
+                    .font(ServeAITheme.body(.caption, size: 12, weight: .medium))
+                    .foregroundStyle(ServeAITheme.ink)
+                    .lineSpacing(3)
+                Text("Stand 10–15 ft back with the phone stationary and ~25% open headroom above your head. Record at 60 fps or iPhone Slo-Mo (120/240 fps) so ball contact doesn’t fall between frames.")
+                    .font(ServeAITheme.body(.caption, size: 12))
+                    .foregroundStyle(ServeAITheme.mutedInk)
+                    .lineSpacing(3)
+            }
         }
         .serveAISurface()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Framing guide for \(angle.title). Good framing leaves 25 percent open headroom above your head and keeps both feet inside the bottom border. Avoid filming too close where the racket and hand clip the top edge.")
+        .accessibilityLabel("Framing guide for \(angle.title). \(angleSummary) Good framing leaves 25 percent open headroom above your head and keeps both feet inside the bottom border. Record at 60 frames per second or iPhone slow motion for sharper contact timing.")
+    }
+
+    private var angleSummary: String {
+        switch angle {
+        case .side:
+            "Side view is clearest for ball toss, knee loading, leg drive, and contact."
+        case .rear:
+            "Rear view adds trophy shoulder-line tilt (forward knee bend is foreshortened from behind)."
+        }
     }
 
     private func framingTile(
