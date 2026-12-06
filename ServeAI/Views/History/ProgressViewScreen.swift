@@ -5,10 +5,23 @@ struct ProgressViewScreen: View {
     @Environment(\.dismiss) private var dismiss
     let analyses: [ServeAnalysis]
 
-    private var chronological: [ServeAnalysis] {
-        analyses
-            .filter { $0.source != .researchCapture }
-            .sorted { $0.createdAt < $1.createdAt }
+    @State private var selectedMetric: ProgressTrendMetric = .overall
+    @State private var angleFilter: ProgressAngleFilter = .all
+
+    private var coachingAnalyses: [ServeAnalysis] {
+        analyses.filter { $0.source != .researchCapture }
+    }
+
+    private var points: [ProgressTrendPoint] {
+        ProgressTrendCalculator.points(
+            from: coachingAnalyses,
+            metric: selectedMetric,
+            angleFilter: angleFilter
+        )
+    }
+
+    private var change: Int {
+        ProgressTrendCalculator.delta(in: points)
     }
 
     var body: some View {
@@ -16,16 +29,23 @@ struct ProgressViewScreen: View {
             VStack(alignment: .leading, spacing: 18) {
                 header
 
-                if chronological.count < 2 {
+                if coachingAnalyses.count < 2 {
                     EmptyStateView(
                         symbol: "chart.xyaxis.line",
                         title: "Build a baseline",
                         message: "Complete at least two serve analyses to see estimated score change over time."
                     )
                 } else {
-                    trendHero
-                    chart
-                    recentScores
+                    filterControls
+
+                    if points.count < 2 {
+                        filteredEmptyCard
+                    } else {
+                        trendHero
+                        chart
+                        recentScores
+                    }
+
                     comparisonGuide
                 }
             }
@@ -54,20 +74,82 @@ struct ProgressViewScreen: View {
         }
     }
 
+    private var filterControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(ProgressTrendMetric.allCases) { metric in
+                        Button {
+                            withAnimation(.easeOut(duration: 0.18)) {
+                                selectedMetric = metric
+                            }
+                        } label: {
+                            Text(metric.title)
+                                .font(ServeAITheme.body(.caption, size: 13, weight: .semibold))
+                                .foregroundStyle(selectedMetric == metric ? ServeAITheme.onBrand : ServeAITheme.mutedInk)
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 38)
+                                .background(
+                                    selectedMetric == metric ? ServeAITheme.brand : ServeAITheme.surface,
+                                    in: Capsule()
+                                )
+                                .overlay {
+                                    if selectedMetric != metric {
+                                        Capsule().stroke(ServeAITheme.separator)
+                                    }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selectedMetric == metric ? .isSelected : [])
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .scrollIndicators(.hidden)
+
+            Picker("Camera angle filter", selection: $angleFilter) {
+                ForEach(ProgressAngleFilter.allCases) { filter in
+                    Text(filter.title).tag(filter)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityHint("Filter progress sessions to compare the same camera angle")
+        }
+    }
+
+    private var filteredEmptyCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Not enough matching clips yet")
+                .font(ServeAITheme.body(.headline, size: 16, weight: .semibold))
+                .foregroundStyle(ServeAITheme.ink)
+            Text("Complete at least two serves with a measurable \(selectedMetric.title.lowercased()) score from \(angleFilter.title.lowercased()) to plot a trend. Unobservable phases are omitted rather than guessed.")
+                .font(ServeAITheme.body(.subheadline, size: 13))
+                .foregroundStyle(ServeAITheme.mutedInk)
+                .lineSpacing(3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .serveAISurface()
+    }
+
     private var trendHero: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 6) {
-                ServeAISectionLabel(text: "Change since first serve")
+                ServeAISectionLabel(
+                    text: selectedMetric == .overall
+                        ? "Change since first serve"
+                        : "\(selectedMetric.title) change"
+                )
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(change >= 0 ? "+\(change)" : "\(change)")
                         .font(ServeAITheme.display(.largeTitle, size: 52))
                         .foregroundStyle(change >= 0 ? ServeAITheme.brand : ServeAITheme.pink)
+                        .contentTransition(.numericText())
                     Text("points")
                         .font(ServeAITheme.mono(.caption, size: 11, bold: true))
                         .tracking(0.8)
                         .foregroundStyle(ServeAITheme.mutedInk)
                 }
-                Text("Practice signal, not an objective measure.")
+                Text("\(points.count) matching serves · Practice signal, not an objective measure.")
                     .font(ServeAITheme.body(.caption, size: 12))
                     .foregroundStyle(ServeAITheme.mutedInk)
             }
@@ -81,30 +163,30 @@ struct ProgressViewScreen: View {
     }
 
     private var chartYMin: Int {
-        max(0, (chronological.map(\.overallScore).min() ?? 40) - 10)
+        max(0, (points.map(\.score).min() ?? 40) - 10)
     }
 
     private var chart: some View {
-        Chart(chronological) { analysis in
+        Chart(points) { point in
             AreaMark(
-                x: .value("Date", analysis.createdAt),
+                x: .value("Date", point.date),
                 yStart: .value("Baseline", chartYMin),
-                yEnd: .value("Score", analysis.overallScore)
+                yEnd: .value("Score", point.score)
             )
             .foregroundStyle(
                 LinearGradient(colors: [ServeAITheme.brand.opacity(0.24), ServeAITheme.brand.opacity(0.01)], startPoint: .top, endPoint: .bottom)
             )
             .interpolationMethod(.catmullRom)
             LineMark(
-                x: .value("Date", analysis.createdAt),
-                y: .value("Score", analysis.overallScore)
+                x: .value("Date", point.date),
+                y: .value("Score", point.score)
             )
             .foregroundStyle(ServeAITheme.brand)
             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
             .interpolationMethod(.catmullRom)
             PointMark(
-                x: .value("Date", analysis.createdAt),
-                y: .value("Score", analysis.overallScore)
+                x: .value("Date", point.date),
+                y: .value("Score", point.score)
             )
             .foregroundStyle(ServeAITheme.ink)
             .symbolSize(62)
@@ -124,29 +206,29 @@ struct ProgressViewScreen: View {
         .frame(height: 260)
         .padding(.vertical, 16)
         .padding(.trailing, 10)
-        .accessibilityLabel("Serve score trend. \(change >= 0 ? "Up" : "Down") \(abs(change)) points from first to latest analysis.")
+        .accessibilityLabel("\(selectedMetric.title) serve trend. \(change >= 0 ? "Up" : "Down") \(abs(change)) points across \(points.count) serves.")
     }
 
     private var recentScores: some View {
-        let recent = Array(chronological.suffix(4).reversed())
+        let recent = Array(points.suffix(4).reversed())
         return VStack(alignment: .leading, spacing: 10) {
-            ServeAISectionLabel(text: "Recent reads")
-            ForEach(recent) { analysis in
+            ServeAISectionLabel(text: selectedMetric == .overall ? "Recent reads" : "Recent \(selectedMetric.title.lowercased()) reads")
+            ForEach(recent) { point in
                 HStack {
-                    Text(analysis.createdAt, format: .dateTime.month(.abbreviated).day())
+                    Text(point.date, format: .dateTime.month(.abbreviated).day())
                         .font(ServeAITheme.mono(.caption, size: 10))
                         .foregroundStyle(ServeAITheme.mutedInk)
                     Spacer()
-                    Text(analysis.cameraAngle.title.uppercased())
+                    Text(point.cameraAngle.title.uppercased())
                         .font(ServeAITheme.mono(.caption2, size: 9))
                         .foregroundStyle(ServeAITheme.faintInk)
-                    Text(analysis.overallScore, format: .number)
+                    Text(point.score, format: .number)
                         .font(ServeAITheme.display(.title3, size: 20))
                         .foregroundStyle(ServeAITheme.brand)
                         .frame(width: 42, alignment: .trailing)
                 }
                 .frame(minHeight: 44)
-                if analysis.id != recent.last?.id { Divider().overlay(ServeAITheme.separator) }
+                if point.id != recent.last?.id { Divider().overlay(ServeAITheme.separator) }
             }
         }
         .serveAISurface()
@@ -155,7 +237,7 @@ struct ProgressViewScreen: View {
     private var comparisonGuide: some View {
         VStack(alignment: .leading, spacing: 12) {
             ServeAISectionLabel(text: "Compare like with like")
-            Label("Use the same camera angle", systemImage: "camera.viewfinder")
+            Label("Filter by Side or Rear view for consistent comparisons", systemImage: "camera.viewfinder")
             Label("Keep distance and framing similar", systemImage: "arrow.left.and.right")
             Label("Compare videos with similar lighting", systemImage: "sun.max")
         }
@@ -163,11 +245,6 @@ struct ProgressViewScreen: View {
         .foregroundStyle(ServeAITheme.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
         .serveAISurface()
-    }
-
-    private var change: Int {
-        guard let first = chronological.first, let last = chronological.last else { return 0 }
-        return last.overallScore - first.overallScore
     }
 }
 
